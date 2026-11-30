@@ -204,24 +204,30 @@ end)
 -- Callback Events --
 
 -- Client Callback
-RegisterNetEvent('Vanta:Client:TriggerClientCallback', function(name, ...)
-    if not VantaCore.ClientCallbacks[name] then return end
+RegisterNetEvent('Vanta:Client:TriggerClientCallback', function(name, requestId, ...)
+    local handler = VantaCore.ClientCallbacks[name]
+    local answered = false
+    local function respond(...)
+        if answered then return end
+        answered = true
+        TriggerServerEvent('Vanta:Server:TriggerClientCallback', requestId, ...)
+    end
 
-    VantaCore.ClientCallbacks[name](function(...)
-        TriggerServerEvent('Vanta:Server:TriggerClientCallback', name, ...)
-    end, ...)
+    -- Answer with nil so the server isn't left waiting forever.
+    if not handler then return respond() end
+
+    handler(respond, ...)
 end)
 
 -- Server Callback
-RegisterNetEvent('Vanta:Client:TriggerCallback', function(name, ...)
-    if VantaCore.ServerCallbacks[name] then
-        VantaCore.ServerCallbacks[name].promise:resolve(...)
+RegisterNetEvent('Vanta:Client:TriggerCallback', function(requestId, ...)
+    local pending = VantaCore.ServerCallbacks[requestId]
+    if not pending then return end
+    VantaCore.ServerCallbacks[requestId] = nil
 
-        if VantaCore.ServerCallbacks[name].callback then
-            VantaCore.ServerCallbacks[name].callback(...)
-        end
-
-        VantaCore.ServerCallbacks[name] = nil
+    pending.promise:resolve(table.pack(...))
+    if pending.callback then
+        pending.callback(...)
     end
 end)
 

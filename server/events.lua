@@ -126,28 +126,36 @@ end)
 -- Callback Events --
 
 -- Client Callback
-RegisterNetEvent('Vanta:Server:TriggerClientCallback', function(name, ...)
-    local ClientCallback = VantaCore.ClientCallbacks[name .. source]
-    if ClientCallback then
-        ClientCallback.promise:resolve(...)
+RegisterNetEvent('Vanta:Server:TriggerClientCallback', function(requestId, ...)
+    local pending = VantaCore.ClientCallbacks[requestId]
+    -- Only the player the request went to may answer it.
+    if not pending or pending.source ~= tonumber(source) then return end
+    VantaCore.ClientCallbacks[requestId] = nil
 
-        if ClientCallback.callback then
-            ClientCallback.callback(...)
-        end
-
-        VantaCore.ClientCallbacks[name .. source] = nil
+    pending.promise:resolve(table.pack(...))
+    if pending.callback then
+        pending.callback(...)
     end
 end)
 
 -- Server Callback
-RegisterNetEvent('Vanta:Server:TriggerCallback', function(name, ...)
-    if not VantaCore.ServerCallbacks[name] then return end
-
+RegisterNetEvent('Vanta:Server:TriggerCallback', function(name, requestId, ...)
     local src = source
+    local handler = VantaCore.ServerCallbacks[name]
+    local answered = false
+    local function respond(...)
+        if answered then return end -- a handler calling cb twice must not answer a later request
+        answered = true
+        TriggerClientEvent('Vanta:Client:TriggerCallback', src, requestId, ...)
+    end
 
-    VantaCore.ServerCallbacks[name](src, function(...)
-        TriggerClientEvent('Vanta:Client:TriggerCallback', src, name, ...)
-    end, ...)
+    if not handler then
+        -- Answer with nil so the client isn't left waiting forever.
+        VantaCore.ShowError(GetCurrentResourceName(), ('Player %s called unknown server callback "%s"'):format(src, tostring(name)))
+        return respond()
+    end
+
+    handler(src, respond, ...)
 end)
 
 -- Player

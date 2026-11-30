@@ -7,25 +7,29 @@ function VantaCore.Functions.CreateClientCallback(name, cb)
     VantaCore.ClientCallbacks[name] = cb
 end
 
+-- Pending server callbacks are keyed by a unique request id. Keyed by name, two calls to the same
+-- callback in flight at once overwrote each other and the first caller never got its answer.
+local nextRequestId = 0
+
 function VantaCore.Functions.TriggerCallback(name, ...)
-    local cb = nil
-    local args = { ... }
+    local args = table.pack(...)
+    local cb, firstArg = nil, 1
 
     if VantaCore.Shared.IsFunction(args[1]) then
-        cb = args[1]
-        table.remove(args, 1)
+        cb, firstArg = args[1], 2
     end
 
-    VantaCore.ServerCallbacks[name] = {
-        callback = cb,
-        promise = promise.new()
-    }
+    nextRequestId += 1
+    local requestId = nextRequestId
+    local p = promise.new()
+    VantaCore.ServerCallbacks[requestId] = { callback = cb, promise = p }
 
-    TriggerServerEvent('Vanta:Server:TriggerCallback', name, table.unpack(args))
+    -- table.unpack with an explicit end keeps nil arguments in place (plain { ... } could drop them)
+    TriggerServerEvent('Vanta:Server:TriggerCallback', name, requestId, table.unpack(args, firstArg, args.n))
 
     if cb == nil then
-        Citizen.Await(VantaCore.ServerCallbacks[name].promise)
-        return VantaCore.ServerCallbacks[name].promise.value
+        local result = Citizen.Await(p)
+        return table.unpack(result, 1, result.n)
     end
 end
 

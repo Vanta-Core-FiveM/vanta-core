@@ -451,30 +451,44 @@ end
 ---@param source any
 ---@param cb function
 ---@param ... any
+-- Pending client callbacks are keyed by a unique request id. They used to be keyed by name .. source,
+-- so two calls in flight at once overwrote each other ('foo1' for player 2 and 'foo' for player 12
+-- were both 'foo12'), and a caller waiting on a player who left waited forever.
+local nextClientRequestId = 0
+
 function VantaCore.Functions.TriggerClientCallback(name, source, ...)
+    source = tonumber(source)
     if not source then return end
-    local cb = nil
-    local args = { ... }
+    local args = table.pack(...)
+    local cb, firstArg = nil, 1
 
     if VantaCore.Shared.IsFunction(args[1]) then
-        cb = args[1]
-        table.remove(args, 1)
+        cb, firstArg = args[1], 2
     end
 
-    VantaCore.ClientCallbacks[name .. source] = {
-        callback = cb,
-        promise = promise.new()
-    }
+    nextClientRequestId += 1
+    local requestId = nextClientRequestId
+    local p = promise.new()
+    VantaCore.ClientCallbacks[requestId] = { source = source, callback = cb, promise = p }
 
-    TriggerClientEvent('Vanta:Client:TriggerClientCallback', source, name, table.unpack(args))
+    TriggerClientEvent('Vanta:Client:TriggerClientCallback', source, name, requestId, table.unpack(args, firstArg, args.n))
 
     if cb == nil then
-        Citizen.Await(VantaCore.ClientCallbacks[name .. source].promise)
-        local value = VantaCore.ClientCallbacks[name .. source].promise.value
-        VantaCore.ClientCallbacks[name .. source] = nil
-        return value
+        local result = Citizen.Await(p)
+        return table.unpack(result, 1, result.n)
     end
 end
+
+-- Release anyone still waiting on a player who disconnected; they get nil back.
+AddEventHandler('playerDropped', function()
+    local src = tonumber(source)
+    for requestId, pending in pairs(VantaCore.ClientCallbacks) do
+        if pending.source == src then
+            VantaCore.ClientCallbacks[requestId] = nil
+            pending.promise:resolve(table.pack())
+        end
+    end
+end)
 
 ---Create Server Callback
 ---@param name string
