@@ -1,6 +1,7 @@
 -- Syntax-checks FiveM (CfxLua) files with a stock Lua 5.4 interpreter.
--- CfxLua adds backtick hashes (`MODEL_NAME`) and compound assignment (+= -= *= /=), which stock
--- Lua rejects, so they are rewritten to plain Lua with the same shape before compiling.
+-- CfxLua adds backtick hashes (`MODEL_NAME`), compound assignment (+= -= *= /=) and safe navigation
+-- (a?.b, a?[1]), which stock Lua rejects, so they are rewritten to plain Lua with the same shape
+-- before compiling.
 -- Compile only: nothing in the checked files is executed.
 --
 -- Usage: lua tools/check_syntax.lua $(git ls-files '*.lua' ':!tools')
@@ -11,6 +12,7 @@ local function toPlainLua(src)
     src = src:gsub('`[^`\n]*`', '0')                       -- `HASH` -> 0
     src = src:gsub('([%+%-])=([^=])', '= 0 %1%2')            -- a += b -> a = 0 + b
     src = src:gsub('([%*/])=([^=])', '= 1 %1%2')             -- a *= b -> a = 1 * b
+    src = src:gsub('%?([%.%[])', '%1')                       -- a?.b -> a.b, a?[1] -> a[1]
     return src
 end
 
