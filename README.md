@@ -10,9 +10,21 @@ Vanta Core is a FiveM roleplay framework core. It is a fork of [QBCore](https://
 ## Installation
 
 1. Put this folder in your server's `resources` directory as `vanta-core`.
-2. Import `vanta.sql` into your database.
-3. Add `ensure vanta-core` to your `server.cfg`, after `oxmysql`.
-4. Optional: set the language with `setr vanta_locale "en"` (the old `qb_locale` convar still works).
+2. Add `ensure vanta-core` to your `server.cfg`, after `oxmysql`.
+3. Optional: set the language with `setr vanta_locale "en"` (the old `qb_locale` convar still works).
+
+### Database
+
+There is nothing to import. On startup Vanta Core creates its tables (`players`, `bans`, `player_contacts`) if they
+don't exist, and applies schema updates from `sql/migrations` to databases made by older versions or by QBCore.
+Existing tables and data are left in place. To manage the schema yourself, set
+`VantaCore.Config.Database.AutoSetup = false` and import `vanta.sql` and the migrations by hand.
+
+Other resources can set up their own tables the same way:
+
+```lua
+exports['vanta-core']:ExecuteSqlFile(GetCurrentResourceName(), 'schema.sql')
+```
 
 ### Permissions
 

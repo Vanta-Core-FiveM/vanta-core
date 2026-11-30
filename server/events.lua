@@ -29,21 +29,15 @@ AddEventHandler('onResourceStop', function(resName)
 end)
 
 -- Player Connecting
-local readyFunction = MySQL.ready
-local databaseConnected, bansTableExists = readyFunction == nil, readyFunction == nil
-if readyFunction ~= nil then
-    MySQL.ready(function()
-        databaseConnected = true
-
-        local DatabaseInfo = VantaCore.Functions.GetDatabaseInfo()
-        if not DatabaseInfo or not DatabaseInfo.exists then return end
-
-        local result = MySQL.query.await('SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = "bans";', { DatabaseInfo.database })
-        if result and result[1] then
-            bansTableExists = true
-        end
-    end)
-end
+-- Players are let in once database setup (server/database.lua) has finished, so the tables exist.
+local databaseConnected, bansTableExists = false, false
+CreateThread(function()
+    VantaDatabase.AwaitReady()
+    databaseConnected = true
+    local ok, count = pcall(MySQL.scalar.await, [[SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bans']])
+    bansTableExists = ok and (count or 0) > 0
+end)
 
 local function onPlayerConnecting(name, _, deferrals)
     local src = source

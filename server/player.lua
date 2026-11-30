@@ -613,9 +613,9 @@ end
 -- ─────────────────────────── unique ID generators ───────────────────────────
 
 -- Each id below must be unique across every character. Checking that by pulling the value out of the
--- JSON columns makes MySQL read the whole players table, for every check. sql/migrations/
--- 001_unique_id_indexes.sql adds indexed generated columns for these values; once they exist they are
--- used instead, and each check becomes a single index lookup.
+-- JSON columns makes MySQL read the whole players table, for every check. vanta.sql (and, for older
+-- databases, migration 001 which database setup applies automatically) adds indexed generated columns for
+-- these values; once they exist they are used instead, and each check becomes a single index lookup.
 local uniqueIdColumns = {
     phone       = { column = 'vanta_phone',       json = [[JSON_UNQUOTE(JSON_EXTRACT(charinfo, '$.phone'))]] },
     account     = { column = 'vanta_account',     json = [[JSON_UNQUOTE(JSON_EXTRACT(charinfo, '$.account'))]] },
@@ -626,6 +626,7 @@ local uniqueIdColumns = {
 local indexedColumns = {} -- column name -> true, filled in once the database is ready
 
 local function detectIndexedColumns()
+    VantaDatabase.AwaitReady() -- after setup, which may have just added the columns
     local rows = MySQL.query.await([[SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'players' AND COLUMN_NAME LIKE 'vanta\_%']]) or {}
     for i = 1, #rows do
@@ -633,13 +634,13 @@ local function detectIndexedColumns()
     end
     for _, id in pairs(uniqueIdColumns) do
         if not indexedColumns[id.column] then
-            print('^3[vanta-core] Tip: run sql/migrations/001_unique_id_indexes.sql once to make character creation faster on large databases.^0')
+            print('^3[vanta-core] Unique-id indexes are missing, so character creation scans the players table. Enable VantaCore.Config.Database.AutoSetup or run sql/migrations/001_unique_id_indexes.sql.^0')
             return
         end
     end
 end
 
-if MySQL.ready then MySQL.ready(detectIndexedColumns) else CreateThread(detectIndexedColumns) end
+CreateThread(detectIndexedColumns)
 
 local function existsQuery(idType)
     local id = uniqueIdColumns[idType]

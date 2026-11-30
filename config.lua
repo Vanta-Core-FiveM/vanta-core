@@ -8,6 +8,11 @@ VantaCore.Config.StatusInterval = 5000                          -- how often to 
 VantaCore.Config.Locale = GetConvar('vanta_locale', GetConvar('qb_locale', 'en')) -- set with `setr vanta_locale "de"` in server.cfg (old qb_locale still works)
 VantaCore.Config.Debug = GetConvar('vanta_debug', 'false') == 'true'                 -- `set vanta_debug "true"` prints a line for every player save
 
+-- On startup, create Vanta Core's tables if they don't exist and apply schema updates to older databases.
+-- Set to false if you manage the database yourself (then import vanta.sql and sql/migrations by hand).
+VantaCore.Config.Database = {}
+VantaCore.Config.Database.AutoSetup = true
+
 -- Compatibility with QBCore resources. While enabled, Vanta Core also answers to exports['qb-core'],
 -- the QBCore:* event names and the qbcore.* ace groups, so existing qb-* scripts keep working.
 -- Turn it off once every resource on your server has been ported to Vanta Core.

@@ -37,6 +37,7 @@ client_scripts {
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
+    'server/database.lua', -- first: other files wait for it
     'server/functions.lua',
     'server/player.lua',
     'server/events.lua',

@@ -72,5 +72,64 @@ AddEventHandler('QBCore:Notify', function() legacyHit = true end)
 TriggerEvent('Vanta:Notify', 'x')
 check('compat off: no mirror', not legacyHit)
 
+-- ── database setup (server/database.lua) with a fake MySQL ──
+local function readFile(rel)
+    local f = assert(io.open(root .. '/' .. rel, 'rb')); local s = f:read('a'); f:close(); return s
+end
+local db -- fake database state for one scenario
+function GetCurrentResourceName() return 'vanta-core' end
+function LoadResourceFile(_, file) local ok, s = pcall(readFile, file); return ok and s or nil end
+function CreateThread(fn) fn() end
+promise = { new = function() return { resolve = function() end } end }
+Citizen = { Await = function() end }
+exports = function() end
+local realPrint = print
+MySQL = {
+    ready = function(cb) cb() end,
+    query = { await = function(sql)
+        db.executed[#db.executed + 1] = sql
+        if db.failOn and sql:find(db.failOn, 1, true) then error('simulated SQL error') end
+        return {}
+    end },
+    scalar = { await = function() return db.hasIndexColumns and 1 or 0 end },
+}
+local function runSetup(state)
+    db = state; db.executed = {}
+    print = function() end
+    loadCore('server/database.lua')
+    print = realPrint
+    return db.executed
+end
+local function countMatching(list, pattern)
+    local n = 0
+    for _, s in ipairs(list) do if s:match(pattern) then n = n + 1 end end
+    return n
+end
+
+VantaCore.Config.Database = { AutoSetup = true }
+local ran = runSetup({ hasIndexColumns = false })
+check('setup creates the 3 tables', countMatching(ran, '^CREATE TABLE IF NOT EXISTS') == 3, #ran)
+check('setup migrates an old database', countMatching(ran, '^ALTER TABLE `players`') == 1)
+ran = runSetup({ hasIndexColumns = true })
+check('setup skips an applied migration', countMatching(ran, '^ALTER TABLE') == 0 and #ran == 3, #ran)
+ran = runSetup({ hasIndexColumns = false, failOn = 'CREATE TABLE IF NOT EXISTS `bans`' })
+check('setup stops after a failed table', countMatching(ran, '^ALTER') == 0 and countMatching(ran, 'player_contacts') == 0)
+VantaCore.Config.Database.AutoSetup = false
+check('AutoSetup off runs nothing', #runSetup({ hasIndexColumns = false }) == 0)
+VantaCore.Config.Database.AutoSetup = true
+
+-- statement splitting: separators inside strings, identifiers and comments must not split
+local split = VantaDatabase.SplitStatements([[
+INSERT INTO t VALUES ('a;b', "c;d", `e;f`, 'it''s;', 'back\'slash;'); -- trailing; comment
+# hash; comment
+SELECT 1; /* block; comment */ SELECT 2;
+-- only a comment;
+]])
+check('split count', #split == 3, #split)
+check('split keeps quoted ;', split[1] == [[INSERT INTO t VALUES ('a;b', "c;d", `e;f`, 'it''s;', 'back\'slash;')]], split[1])
+check('split drops comments', split[2] == 'SELECT 1' and split[3] == 'SELECT 2', tostring(split[2]) .. '|' .. tostring(split[3]))
+check('vanta.sql splits into 3', #VantaDatabase.SplitStatements(readFile('vanta.sql')) == 3)
+check('migration 001 is one statement', #VantaDatabase.SplitStatements(readFile('sql/migrations/001_unique_id_indexes.sql')) == 1)
+
 print(('%d passed, %d failed'):format(passes, failures))
 os.exit(failures == 0 and 0 or 1)
