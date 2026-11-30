@@ -152,27 +152,43 @@ end)
 
 -- Player
 
-local updateCooldowns = {}
+-- Hunger/thirst drain and the periodic save run on the server. They used to be driven by a client
+-- event, so a modified client could stop sending it and never get hungry or thirsty.
+CreateThread(function()
+    local interval = VantaCore.Config.UpdateInterval * 60 * 1000
+    while true do
+        Wait(interval)
+        local sources = VantaCore.Functions.GetPlayers() -- snapshot: players can leave while we wait below
+        for i = 1, #sources do
+            local src = sources[i]
+            local player = VantaCore.Players[src]
+            if player then
+                local metadata = player.PlayerData.metadata
+                metadata.hunger = math.max(0, (metadata.hunger or 100) - VantaCore.Config.Player.HungerRate)
+                metadata.thirst = math.max(0, (metadata.thirst or 100) - VantaCore.Config.Player.ThirstRate)
+                player.Functions.UpdateClient('metadata', metadata)
+                TriggerClientEvent('hud:client:UpdateNeeds', src, metadata.hunger, metadata.thirst)
+                player.Functions.Save()
+                Wait(10) -- spread saves out so a full server doesn't encode and queue every player in one tick
+            end
+        end
+    end
+end)
+
+-- Kept so resources that trigger it can still request a save. It no longer changes hunger/thirst.
+local saveCooldowns = {}
 VantaCompat.RegisterNetEvent('Vanta:UpdatePlayer', function()
     local src = source
     local now = GetGameTimer()
-    if updateCooldowns[src] and (now - updateCooldowns[src]) < 10000 then return end
-    updateCooldowns[src] = now
+    if saveCooldowns[src] and (now - saveCooldowns[src]) < 10000 then return end
+    saveCooldowns[src] = now
     local Player = VantaCore.Functions.GetPlayer(src)
     if not Player then return end
-    local newHunger = Player.PlayerData.metadata['hunger'] - VantaCore.Config.Player.HungerRate
-    local newThirst = Player.PlayerData.metadata['thirst'] - VantaCore.Config.Player.ThirstRate
-    if newHunger <= 0 then
-        newHunger = 0
-    end
-    if newThirst <= 0 then
-        newThirst = 0
-    end
-    Player.PlayerData.metadata['hunger'] = newHunger
-    Player.PlayerData.metadata['thirst'] = newThirst
-    Player.Functions.UpdateClient('metadata', Player.PlayerData.metadata)
-    TriggerClientEvent('hud:client:UpdateNeeds', src, newHunger, newThirst)
     Player.Functions.Save()
+end)
+
+AddEventHandler('playerDropped', function()
+    saveCooldowns[source] = nil
 end)
 
 VantaCompat.RegisterNetEvent('Vanta:ToggleDuty', function()
