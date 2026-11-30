@@ -9,21 +9,21 @@ end)
 
 AddEventHandler('playerDropped', function(reason)
     local src = source
-    if not QBCore.Players[src] then return end
-    local player = QBCore.Players[src]
-    TriggerEvent('qb-log:server:CreateLog', 'joinleave', 'Dropped', 'red', '**' .. GetPlayerName(src) .. '** (' .. player.PlayerData.license .. ') left..' .. '\n **Reason:** ' .. reason)
+    if not VantaCore.Players[src] then return end
+    local player = VantaCore.Players[src]
+    TriggerEvent(VantaCore.Config.Integrations.LogEvent, 'joinleave', 'Dropped', 'red', '**' .. GetPlayerName(src) .. '** (' .. player.PlayerData.license .. ') left..' .. '\n **Reason:** ' .. reason)
     player.Functions.Save()
-    TriggerEvent('QBCore:Server:PlayerDropped', src)
-    TriggerEvent('QBCore:Server:OnPlayerUnload', src)
-    QBCore.Player_Buckets[player.PlayerData.license] = nil
-    QBCore.PlayersByCitizenId[player.PlayerData.citizenid] = nil
-    QBCore.Players[src] = nil
+    TriggerEvent('Vanta:Server:PlayerDropped', src)
+    TriggerEvent('Vanta:Server:OnPlayerUnload', src)
+    VantaCore.Player_Buckets[player.PlayerData.license] = nil
+    VantaCore.PlayersByCitizenId[player.PlayerData.citizenid] = nil
+    VantaCore.Players[src] = nil
 end)
 
 AddEventHandler('onResourceStop', function(resName)
-    for i, v in pairs(QBCore.UsableItems) do
+    for i, v in pairs(VantaCore.UsableItems) do
         if v.resource == resName then
-            QBCore.UsableItems[i] = nil
+            VantaCore.UsableItems[i] = nil
         end
     end
 end)
@@ -35,7 +35,7 @@ if readyFunction ~= nil then
     MySQL.ready(function()
         databaseConnected = true
 
-        local DatabaseInfo = QBCore.Functions.GetDatabaseInfo()
+        local DatabaseInfo = VantaCore.Functions.GetDatabaseInfo()
         if not DatabaseInfo or not DatabaseInfo.exists then return end
 
         local result = MySQL.query.await('SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = "bans";', { DatabaseInfo.database })
@@ -49,29 +49,30 @@ local function onPlayerConnecting(name, _, deferrals)
     local src = source
     deferrals.defer()
 
-    if QBCore.Config.Server.Closed and not IsPlayerAceAllowed(src, 'qbadmin.join') then
-        return deferrals.done(QBCore.Config.Server.ClosedReason)
+    local canJoinClosed = IsPlayerAceAllowed(src, 'vanta.join') or (VantaCompat.Enabled and IsPlayerAceAllowed(src, 'qbadmin.join'))
+    if VantaCore.Config.Server.Closed and not canJoinClosed then
+        return deferrals.done(VantaCore.Config.Server.ClosedReason)
     end
 
     if not databaseConnected then
         return deferrals.done(Lang:t('error.connecting_database_error'))
     end
 
-    if QBCore.Config.Server.Whitelist then
+    if VantaCore.Config.Server.Whitelist then
         Wait(0)
         deferrals.update(string.format(Lang:t('info.checking_whitelisted'), name))
-        if not QBCore.Functions.IsWhitelisted(src) then
+        if not VantaCore.Functions.IsWhitelisted(src) then
             return deferrals.done(Lang:t('error.not_whitelisted'))
         end
     end
 
     Wait(0)
     deferrals.update(string.format('Hello %s. Your license is being checked', name))
-    local license = QBCore.Functions.GetIdentifier(src, 'license')
+    local license = VantaCore.Functions.GetIdentifier(src, 'license')
 
     if not license then
         return deferrals.done(Lang:t('error.no_valid_license'))
-    elseif QBCore.Config.Server.CheckDuplicateLicense and QBCore.Functions.IsLicenseInUse(license) then
+    elseif VantaCore.Config.Server.CheckDuplicateLicense and VantaCore.Functions.IsLicenseInUse(license) then
         return deferrals.done(Lang:t('error.duplicate_license'))
     end
 
@@ -82,7 +83,7 @@ local function onPlayerConnecting(name, _, deferrals)
         return deferrals.done(Lang:t('error.ban_table_not_found'))
     end
 
-    local success, isBanned, reason = pcall(QBCore.Functions.IsPlayerBanned, src)
+    local success, isBanned, reason = pcall(VantaCore.Functions.IsPlayerBanned, src)
     if not success then return deferrals.done(Lang:t('error.connecting_database_error')) end
     if isBanned then return deferrals.done(reason) end
 
@@ -90,43 +91,43 @@ local function onPlayerConnecting(name, _, deferrals)
     deferrals.update(string.format(Lang:t('info.join_server'), name))
     deferrals.done()
 
-    TriggerClientEvent('QBCore:Client:SharedUpdate', src, QBCore.Shared)
+    TriggerClientEvent('Vanta:Client:SharedUpdate', src, VantaCore.Shared)
 end
 
 AddEventHandler('playerConnecting', onPlayerConnecting)
 
 -- Open & Close Server (prevents players from joining)
 
-RegisterNetEvent('QBCore:Server:CloseServer', function(reason)
+VantaCompat.RegisterNetEvent('Vanta:Server:CloseServer', function(reason)
     local src = source
-    if QBCore.Functions.HasPermission(src, 'admin') then
+    if VantaCore.Functions.HasPermission(src, 'admin') then
         reason = reason or 'No reason specified'
-        QBCore.Config.Server.Closed = true
-        QBCore.Config.Server.ClosedReason = reason
-        for k in pairs(QBCore.Players) do
-            if not QBCore.Functions.HasPermission(k, QBCore.Config.Server.WhitelistPermission) then
-                QBCore.Functions.Kick(k, reason, nil, nil)
+        VantaCore.Config.Server.Closed = true
+        VantaCore.Config.Server.ClosedReason = reason
+        for k in pairs(VantaCore.Players) do
+            if not VantaCore.Functions.HasPermission(k, VantaCore.Config.Server.WhitelistPermission) then
+                VantaCore.Functions.Kick(k, reason, nil, nil)
             end
         end
     else
-        QBCore.Functions.Kick(src, Lang:t('error.no_permission'), nil, nil)
+        VantaCore.Functions.Kick(src, Lang:t('error.no_permission'), nil, nil)
     end
 end)
 
-RegisterNetEvent('QBCore:Server:OpenServer', function()
+VantaCompat.RegisterNetEvent('Vanta:Server:OpenServer', function()
     local src = source
-    if QBCore.Functions.HasPermission(src, 'admin') then
-        QBCore.Config.Server.Closed = false
+    if VantaCore.Functions.HasPermission(src, 'admin') then
+        VantaCore.Config.Server.Closed = false
     else
-        QBCore.Functions.Kick(src, Lang:t('error.no_permission'), nil, nil)
+        VantaCore.Functions.Kick(src, Lang:t('error.no_permission'), nil, nil)
     end
 end)
 
 -- Callback Events --
 
 -- Client Callback
-RegisterNetEvent('QBCore:Server:TriggerClientCallback', function(name, ...)
-    local ClientCallback = QBCore.ClientCallbacks[name .. source]
+RegisterNetEvent('Vanta:Server:TriggerClientCallback', function(name, ...)
+    local ClientCallback = VantaCore.ClientCallbacks[name .. source]
     if ClientCallback then
         ClientCallback.promise:resolve(...)
 
@@ -134,33 +135,33 @@ RegisterNetEvent('QBCore:Server:TriggerClientCallback', function(name, ...)
             ClientCallback.callback(...)
         end
 
-        QBCore.ClientCallbacks[name .. source] = nil
+        VantaCore.ClientCallbacks[name .. source] = nil
     end
 end)
 
 -- Server Callback
-RegisterNetEvent('QBCore:Server:TriggerCallback', function(name, ...)
-    if not QBCore.ServerCallbacks[name] then return end
+RegisterNetEvent('Vanta:Server:TriggerCallback', function(name, ...)
+    if not VantaCore.ServerCallbacks[name] then return end
 
     local src = source
 
-    QBCore.ServerCallbacks[name](src, function(...)
-        TriggerClientEvent('QBCore:Client:TriggerCallback', src, name, ...)
+    VantaCore.ServerCallbacks[name](src, function(...)
+        TriggerClientEvent('Vanta:Client:TriggerCallback', src, name, ...)
     end, ...)
 end)
 
 -- Player
 
 local updateCooldowns = {}
-RegisterNetEvent('QBCore:UpdatePlayer', function()
+VantaCompat.RegisterNetEvent('Vanta:UpdatePlayer', function()
     local src = source
     local now = GetGameTimer()
     if updateCooldowns[src] and (now - updateCooldowns[src]) < 10000 then return end
     updateCooldowns[src] = now
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = VantaCore.Functions.GetPlayer(src)
     if not Player then return end
-    local newHunger = Player.PlayerData.metadata['hunger'] - QBCore.Config.Player.HungerRate
-    local newThirst = Player.PlayerData.metadata['thirst'] - QBCore.Config.Player.ThirstRate
+    local newHunger = Player.PlayerData.metadata['hunger'] - VantaCore.Config.Player.HungerRate
+    local newThirst = Player.PlayerData.metadata['thirst'] - VantaCore.Config.Player.ThirstRate
     if newHunger <= 0 then
         newHunger = 0
     end
@@ -174,37 +175,37 @@ RegisterNetEvent('QBCore:UpdatePlayer', function()
     Player.Functions.Save()
 end)
 
-RegisterNetEvent('QBCore:ToggleDuty', function()
+VantaCompat.RegisterNetEvent('Vanta:ToggleDuty', function()
     local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = VantaCore.Functions.GetPlayer(src)
     if not Player then return end
     if Player.PlayerData.job.onduty then
         Player.Functions.SetJobDuty(false)
-        TriggerClientEvent('QBCore:Notify', src, Lang:t('info.off_duty'))
+        TriggerClientEvent('Vanta:Notify', src, Lang:t('info.off_duty'))
     else
         Player.Functions.SetJobDuty(true)
-        TriggerClientEvent('QBCore:Notify', src, Lang:t('info.on_duty'))
+        TriggerClientEvent('Vanta:Notify', src, Lang:t('info.on_duty'))
     end
 
-    TriggerEvent('QBCore:Server:SetDuty', src, Player.PlayerData.job.onduty)
-    TriggerClientEvent('QBCore:Client:SetDuty', src, Player.PlayerData.job.onduty)
+    TriggerEvent('Vanta:Server:SetDuty', src, Player.PlayerData.job.onduty)
+    TriggerClientEvent('Vanta:Client:SetDuty', src, Player.PlayerData.job.onduty)
 end)
 
-RegisterNetEvent('QBCore:Server:OnPlayerLoaded', function()
+VantaCompat.RegisterNetEvent('Vanta:Server:OnPlayerLoaded', function()
     local src = source
-    if not QBCore.Players[src] then return end
-    TriggerClientEvent('QBCore:Client:OnPlayerLoaded', src)
+    if not VantaCore.Players[src] then return end
+    TriggerClientEvent('Vanta:Client:OnPlayerLoaded', src)
 end)
 
 -- Central server-side data change handler — re-fires legacy events for backward compat
-AddEventHandler('QBCore:Server:OnPlayerUpdated', function(src, key, val)
+AddEventHandler('Vanta:Server:OnPlayerUpdated', function(src, key, val)
     if key == 'job' then
-        TriggerEvent('QBCore:Server:OnJobUpdate', src, val)
+        TriggerEvent('Vanta:Server:OnJobUpdate', src, val)
     elseif key == 'gang' then
-        TriggerEvent('QBCore:Server:OnGangUpdate', src, val)
+        TriggerEvent('Vanta:Server:OnGangUpdate', src, val)
     elseif key == 'all' then
-        TriggerEvent('QBCore:Server:OnJobUpdate', src, val.job)
-        TriggerEvent('QBCore:Server:OnGangUpdate', src, val.gang)
+        TriggerEvent('Vanta:Server:OnJobUpdate', src, val.job)
+        TriggerEvent('Vanta:Server:OnGangUpdate', src, val.gang)
     end
 end)
 
@@ -219,7 +220,7 @@ RegisterServerEvent('baseevents:enteringVehicle', function(veh, seat, modelName)
         name = modelName,
         event = 'Entering'
     }
-    TriggerClientEvent('QBCore:Client:VehicleInfo', src, data)
+    TriggerClientEvent('Vanta:Client:VehicleInfo', src, data)
 end)
 
 RegisterServerEvent('baseevents:enteredVehicle', function(veh, seat, modelName)
@@ -230,12 +231,12 @@ RegisterServerEvent('baseevents:enteredVehicle', function(veh, seat, modelName)
         name = modelName,
         event = 'Entered'
     }
-    TriggerClientEvent('QBCore:Client:VehicleInfo', src, data)
+    TriggerClientEvent('Vanta:Client:VehicleInfo', src, data)
 end)
 
 RegisterServerEvent('baseevents:enteringAborted', function()
     local src = source
-    TriggerClientEvent('QBCore:Client:AbortVehicleEntering', src)
+    TriggerClientEvent('Vanta:Client:AbortVehicleEntering', src)
 end)
 
 RegisterServerEvent('baseevents:leftVehicle', function(veh, seat, modelName)
@@ -246,25 +247,25 @@ RegisterServerEvent('baseevents:leftVehicle', function(veh, seat, modelName)
         name = modelName,
         event = 'Left'
     }
-    TriggerClientEvent('QBCore:Client:VehicleInfo', src, data)
+    TriggerClientEvent('Vanta:Client:VehicleInfo', src, data)
 end)
 
 -- Non-Chat Command Calling (ex: qb-adminmenu)
 
-RegisterNetEvent('QBCore:CallCommand', function(command, args)
+VantaCompat.RegisterNetEvent('Vanta:CallCommand', function(command, args)
     local src = source
-    if not QBCore.Commands.List[command] then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    if not VantaCore.Commands.List[command] then return end
+    local Player = VantaCore.Functions.GetPlayer(src)
     if not Player then return end
-    local hasPerm = QBCore.Functions.HasPermission(src, 'command.' .. QBCore.Commands.List[command].name)
+    local hasPerm = VantaCore.Functions.HasPermission(src, 'command.' .. VantaCore.Commands.List[command].name)
     if hasPerm then
-        if QBCore.Commands.List[command].argsrequired and #QBCore.Commands.List[command].arguments ~= 0 and not args[#QBCore.Commands.List[command].arguments] then
-            TriggerClientEvent('QBCore:Notify', src, Lang:t('error.missing_args2'), 'error')
+        if VantaCore.Commands.List[command].argsrequired and #VantaCore.Commands.List[command].arguments ~= 0 and not args[#VantaCore.Commands.List[command].arguments] then
+            TriggerClientEvent('Vanta:Notify', src, Lang:t('error.missing_args2'), 'error')
         else
-            QBCore.Commands.List[command].callback(src, args)
+            VantaCore.Commands.List[command].callback(src, args)
         end
     else
-        TriggerClientEvent('QBCore:Notify', src, Lang:t('error.no_access'), 'error')
+        TriggerClientEvent('Vanta:Notify', src, Lang:t('error.no_access'), 'error')
     end
 end)
 
@@ -272,8 +273,8 @@ end)
 -- Vehicle server-side spawning callback (netId)
 -- use the netid on the client with the NetworkGetEntityFromNetworkId native
 -- convert it to a vehicle via the NetToVeh native
-QBCore.Functions.CreateCallback('QBCore:Server:SpawnVehicle', function(source, cb, model, coords, warp)
-    local veh = QBCore.Functions.SpawnVehicle(source, model, coords, warp)
+VantaCore.Functions.CreateCallback('Vanta:Server:SpawnVehicle', function(source, cb, model, coords, warp)
+    local veh = VantaCore.Functions.SpawnVehicle(source, model, coords, warp)
     cb(DoesEntityExist(veh) and NetworkGetNetworkIdFromEntity(veh) or nil)
 end)
 
@@ -281,11 +282,11 @@ end)
 -- vehicle server-side spawning callback (netId)
 -- use the netid on the client with the NetworkGetEntityFromNetworkId native
 -- convert it to a vehicle via the NetToVeh native
-QBCore.Functions.CreateCallback('QBCore:Server:CreateVehicle', function(source, cb, model, coords, warp)
-    local veh = QBCore.Functions.CreateAutomobile(source, model, coords, warp)
+VantaCore.Functions.CreateCallback('Vanta:Server:CreateVehicle', function(source, cb, model, coords, warp)
+    local veh = VantaCore.Functions.CreateAutomobile(source, model, coords, warp)
     cb(DoesEntityExist(veh) and NetworkGetNetworkIdFromEntity(veh) or nil)
 end)
 
---QBCore.Functions.CreateCallback('QBCore:HasItem', function(source, cb, items, amount)
+--VantaCore.Functions.CreateCallback('Vanta:HasItem', function(source, cb, items, amount)
 -- https://github.com/qbcore-framework/qb-inventory/blob/e4ef156d93dd1727234d388c3f25110c350b3bcf/server/main.lua#L2066
 --end)

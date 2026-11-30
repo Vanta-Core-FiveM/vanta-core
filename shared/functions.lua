@@ -1,7 +1,7 @@
 local StringCharset = {}
 local NumberCharset = {}
 
-QBCore.Shared.StarterItems = {
+VantaCore.Shared.StarterItems = {
     ['phone'] = { amount = 1, item = 'phone' },
     ['id_card'] = { amount = 1, item = 'id_card' },
     ['driver_license'] = { amount = 1, item = 'driver_license' },
@@ -11,17 +11,17 @@ for i = 48, 57 do NumberCharset[#NumberCharset + 1] = string.char(i) end
 for i = 65, 90 do StringCharset[#StringCharset + 1] = string.char(i) end
 for i = 97, 122 do StringCharset[#StringCharset + 1] = string.char(i) end
 
-function QBCore.Shared.RandomStr(length)
+function VantaCore.Shared.RandomStr(length)
     if length <= 0 then return '' end
-    return QBCore.Shared.RandomStr(length - 1) .. StringCharset[math.random(1, #StringCharset)]
+    return VantaCore.Shared.RandomStr(length - 1) .. StringCharset[math.random(1, #StringCharset)]
 end
 
-function QBCore.Shared.RandomInt(length)
+function VantaCore.Shared.RandomInt(length)
     if length <= 0 then return '' end
-    return QBCore.Shared.RandomInt(length - 1) .. NumberCharset[math.random(1, #NumberCharset)]
+    return VantaCore.Shared.RandomInt(length - 1) .. NumberCharset[math.random(1, #NumberCharset)]
 end
 
-function QBCore.Shared.SplitStr(str, delimiter)
+function VantaCore.Shared.SplitStr(str, delimiter)
     local result = {}
     local from = 1
     local delim_from, delim_to = string.find(str, delimiter, from)
@@ -34,39 +34,39 @@ function QBCore.Shared.SplitStr(str, delimiter)
     return result
 end
 
-function QBCore.Shared.Trim(value)
+function VantaCore.Shared.Trim(value)
     if not value then return nil end
     return (string.gsub(value, '^%s*(.-)%s*$', '%1'))
 end
 
-function QBCore.Shared.FirstToUpper(value)
+function VantaCore.Shared.FirstToUpper(value)
     if not value then return nil end
     return (value:gsub('^%l', string.upper))
 end
 
-function QBCore.Shared.Round(value, numDecimalPlaces)
+function VantaCore.Shared.Round(value, numDecimalPlaces)
     if not numDecimalPlaces then return math.floor(value + 0.5) end
     local power = 10 ^ numDecimalPlaces
     return math.floor((value * power) + 0.5) / (power)
 end
 
-function QBCore.Shared.ChangeVehicleExtra(vehicle, extra, enable)
+function VantaCore.Shared.ChangeVehicleExtra(vehicle, extra, enable)
     if DoesExtraExist(vehicle, extra) then
         if enable then
             SetVehicleExtra(vehicle, extra, false)
             if not IsVehicleExtraTurnedOn(vehicle, extra) then
-                QBCore.Shared.ChangeVehicleExtra(vehicle, extra, enable)
+                VantaCore.Shared.ChangeVehicleExtra(vehicle, extra, enable)
             end
         else
             SetVehicleExtra(vehicle, extra, true)
             if IsVehicleExtraTurnedOn(vehicle, extra) then
-                QBCore.Shared.ChangeVehicleExtra(vehicle, extra, enable)
+                VantaCore.Shared.ChangeVehicleExtra(vehicle, extra, enable)
             end
         end
     end
 end
 
-function QBCore.Shared.IsFunction(value)
+function VantaCore.Shared.IsFunction(value)
     if type(value) == 'table' then
         return value.__cfx_functionReference ~= nil and type(value.__cfx_functionReference) == 'string'
     end
@@ -74,7 +74,7 @@ function QBCore.Shared.IsFunction(value)
     return type(value) == 'function'
 end
 
-function QBCore.Shared.SetDefaultVehicleExtras(vehicle, config)
+function VantaCore.Shared.SetDefaultVehicleExtras(vehicle, config)
     for i = 1, 20 do
         if DoesExtraExist(vehicle, i) then
             SetVehicleExtra(vehicle, i, 1)
@@ -86,11 +86,11 @@ function QBCore.Shared.SetDefaultVehicleExtras(vehicle, config)
             enabled = true
         end
 
-        QBCore.Shared.ChangeVehicleExtra(vehicle, tonumber(id), enabled)
+        VantaCore.Shared.ChangeVehicleExtra(vehicle, tonumber(id), enabled)
     end
 end
 
-QBCore.Shared.MaleNoGloves = {
+VantaCore.Shared.MaleNoGloves = {
     [0] = true,
     [1] = true,
     [2] = true,
@@ -128,7 +128,7 @@ QBCore.Shared.MaleNoGloves = {
     [132] = true
 }
 
-QBCore.Shared.FemaleNoGloves = {
+VantaCore.Shared.FemaleNoGloves = {
     [0] = true,
     [1] = true,
     [2] = true,

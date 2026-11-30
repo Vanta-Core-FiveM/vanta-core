@@ -1,12 +1,19 @@
 fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
-author 'Kakarot'
-description 'Core resource for the framework, contains all the core functionality and features'
-version '1.3.0'
+name 'vanta-core'
+author 'Vanta Core'
+description 'Vanta Core: FiveM roleplay framework core, forked from QBCore'
+version '1.0.0'
+repository 'https://github.com/Vanta-Core-FiveM/vanta-core'
+
+-- Lets resources that still use exports['qb-core'] / dependency 'qb-core' run on Vanta Core.
+-- See VantaCore.Config.Compat in config.lua.
+provide 'qb-core'
 
 shared_scripts {
     'config.lua',
+    'compat/qb/shared.lua',
     'shared/locale.lua',
     'locale/en.lua',
     'locale/*.lua',
@@ -24,7 +31,8 @@ client_scripts {
     'client/functions.lua',
     'client/loops.lua',
     'client/events.lua',
-    'client/drawtext.lua'
+    'client/drawtext.lua',
+    'compat/qb/client.lua'
 }
 
 server_scripts {
@@ -34,7 +42,8 @@ server_scripts {
     'server/events.lua',
     'server/commands.lua',
     'server/exports.lua',
-    'server/debug.lua'
+    'server/debug.lua',
+    'compat/qb/server.lua'
 }
 
 ui_page 'html/index.html'

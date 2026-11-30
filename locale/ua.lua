@@ -9,17 +9,17 @@ local Translations = {
         item_not_exist              = 'Предмет не існує',
         too_heavy                   = 'Інвентар переповнено',
         location_not_exist          = 'Локація не існує',
-        duplicate_license           = '[QBCORE] - Знайдено дубльовану ліцензію Rockstar',
-        no_valid_license            = '[QBCORE] - Не знайдено дійсної ліцензії Rockstar',
-        not_whitelisted             = '[QBCORE] - Ви не у білому списку цього сервера',
+        duplicate_license           = '[VANTA] - Знайдено дубльовану ліцензію Rockstar',
+        no_valid_license            = '[VANTA] - Не знайдено дійсної ліцензії Rockstar',
+        not_whitelisted             = '[VANTA] - Ви не у білому списку цього сервера',
         server_already_open         = 'Сервер вже відкритий',
         server_already_closed       = 'Сервер вже закритий',
         no_permission               = 'У вас немає дозволу на це..',
         no_waypoint                 = 'Маршрут не встановлений.',
         tp_error                    = 'Помилка при телепортації.',
-        ban_table_not_found         = '[QBCORE] - Не вдалося знайти таблицю банів у базі даних. Переконайтеся, що SQL файл імпортовано правильно.',
-        connecting_database_error   = '[QBCORE] - Сталася помилка при підключенні до бази даних. Переконайтеся, що SQL сервер працює і дані в файлі server.cfg вірні.',
-        connecting_database_timeout = '[QBCORE] - Підключення до бази даних вичерпало час. Переконайтеся, що SQL сервер працює і дані в файлі server.cfg вірні.',
+        ban_table_not_found         = '[VANTA] - Не вдалося знайти таблицю банів у базі даних. Переконайтеся, що SQL файл імпортовано правильно.',
+        connecting_database_error   = '[VANTA] - Сталася помилка при підключенні до бази даних. Переконайтеся, що SQL сервер працює і дані в файлі server.cfg вірні.',
+        connecting_database_timeout = '[VANTA] - Підключення до бази даних вичерпало час. Переконайтеся, що SQL сервер працює і дані в файлі server.cfg вірні.',
     },
     success = {
         server_opened = 'Сервер відкрито',
@@ -123,7 +123,7 @@ local Translations = {
         },
     },
 }
-if GetConvar('qb_locale', 'en') == 'ua' then
+if VantaCore.Config.Locale == 'ua' then
     Lang = Lang or Locale:new({
         phrases = Translations,
         warnOnMissing = true

@@ -1,58 +1,58 @@
-QBCore.PlayerData = {}
-QBCore.Functions = {}
+VantaCore.PlayerData = {}
+VantaCore.Functions = {}
 
 -- Callbacks
 
-function QBCore.Functions.CreateClientCallback(name, cb)
-    QBCore.ClientCallbacks[name] = cb
+function VantaCore.Functions.CreateClientCallback(name, cb)
+    VantaCore.ClientCallbacks[name] = cb
 end
 
-function QBCore.Functions.TriggerCallback(name, ...)
+function VantaCore.Functions.TriggerCallback(name, ...)
     local cb = nil
     local args = { ... }
 
-    if QBCore.Shared.IsFunction(args[1]) then
+    if VantaCore.Shared.IsFunction(args[1]) then
         cb = args[1]
         table.remove(args, 1)
     end
 
-    QBCore.ServerCallbacks[name] = {
+    VantaCore.ServerCallbacks[name] = {
         callback = cb,
         promise = promise.new()
     }
 
-    TriggerServerEvent('QBCore:Server:TriggerCallback', name, table.unpack(args))
+    TriggerServerEvent('Vanta:Server:TriggerCallback', name, table.unpack(args))
 
     if cb == nil then
-        Citizen.Await(QBCore.ServerCallbacks[name].promise)
-        return QBCore.ServerCallbacks[name].promise.value
+        Citizen.Await(VantaCore.ServerCallbacks[name].promise)
+        return VantaCore.ServerCallbacks[name].promise.value
     end
 end
 
-function QBCore.Debug(resource, obj, depth)
-    TriggerServerEvent('QBCore:DebugSomething', resource, obj, depth)
+function VantaCore.Debug(resource, obj, depth)
+    TriggerServerEvent('Vanta:DebugSomething', resource, obj, depth)
 end
 
 -- Player
 
-function QBCore.Functions.GetPlayerData(cb)
-    if not cb then return QBCore.PlayerData end
-    cb(QBCore.PlayerData)
+function VantaCore.Functions.GetPlayerData(cb)
+    if not cb then return VantaCore.PlayerData end
+    cb(VantaCore.PlayerData)
 end
 
-function QBCore.Functions.GetCoords(entity)
+function VantaCore.Functions.GetCoords(entity)
     local coords = GetEntityCoords(entity)
     return vector4(coords.x, coords.y, coords.z, GetEntityHeading(entity))
 end
 
-function QBCore.Functions.HasItem(items, amount)
-    return exports['qb-inventory']:HasItem(items, amount)
+function VantaCore.Functions.HasItem(items, amount)
+    return exports[VantaCore.Config.Integrations.Inventory]:HasItem(items, amount)
 end
 
 ---Returns the full character name
 ---@return string
-function QBCore.Functions.GetName()
-    local charinfo = QBCore.PlayerData.charinfo
+function VantaCore.Functions.GetName()
+    local charinfo = VantaCore.PlayerData.charinfo
     return charinfo.firstname .. ' ' .. charinfo.lastname
 end
 
@@ -60,7 +60,7 @@ end
 ---@param timeout number - The time in milliseconds before the function times out
 ---@param speed number - The speed at which the entity should turn
 ---@return number - The time at which the entity was looked at
-function QBCore.Functions.LookAtEntity(entity, timeout, speed)
+function VantaCore.Functions.LookAtEntity(entity, timeout, speed)
     local involved = GetInvokingResource()
     if not DoesEntityExist(entity) then
         return involved .. ' :^1  Entity does not exist'
@@ -111,7 +111,7 @@ end
 --- @param duration number - The duration of the animation in milliseconds. -1 will play the animation indefinitely
 --- @param upperbodyOnly boolean - If true, the animation will only affect the upper body of the ped
 --- @return number - The timestamp indicating when the animation concluded. For animations set to loop indefinitely, this will still return the maximum duration of the animation.
-function QBCore.Functions.PlayAnim(animDict, animName, upperbodyOnly, duration)
+function VantaCore.Functions.PlayAnim(animDict, animName, upperbodyOnly, duration)
     local invoked = GetInvokingResource()
     local animPromise = promise.new()
     if type(animDict) ~= 'string' or type(animName) ~= 'string' then
@@ -151,16 +151,16 @@ function QBCore.Functions.PlayAnim(animDict, animName, upperbodyOnly, duration)
     return animPromise.value
 end
 
-function QBCore.Functions.IsWearingGloves()
+function VantaCore.Functions.IsWearingGloves()
     local ped = PlayerPedId()
     local armIndex = GetPedDrawableVariation(ped, 3)
     local model = GetEntityModel(ped)
     if model == `mp_m_freemode_01` then
-        if QBCore.Shared.MaleNoGloves[armIndex] then
+        if VantaCore.Shared.MaleNoGloves[armIndex] then
             return false
         end
     else
-        if QBCore.Shared.FemaleNoGloves[armIndex] then
+        if VantaCore.Shared.FemaleNoGloves[armIndex] then
             return false
         end
     end
@@ -169,7 +169,7 @@ end
 
 -- NUI Calls
 
-function QBCore.Functions.Notify(text, texttype, length, icon)
+function VantaCore.Functions.Notify(text, texttype, length, icon)
     local message = {
         action = 'notify',
         type = texttype or 'primary',
@@ -190,8 +190,8 @@ function QBCore.Functions.Notify(text, texttype, length, icon)
     SendNUIMessage(message)
 end
 
-function QBCore.Functions.Progressbar(name, label, duration, useWhileDead, canCancel, disableControls, animation, prop, propTwo, onFinish, onCancel)
-    if GetResourceState('progressbar') ~= 'started' then error('progressbar needs to be started in order for QBCore.Functions.Progressbar to work') end
+function VantaCore.Functions.Progressbar(name, label, duration, useWhileDead, canCancel, disableControls, animation, prop, propTwo, onFinish, onCancel)
+    if GetResourceState('progressbar') ~= 'started' then error('progressbar needs to be started in order for VantaCore.Functions.Progressbar to work') end
     exports['progressbar']:Progress({
         name = name:lower(),
         duration = duration,
@@ -217,19 +217,19 @@ end
 
 -- World Getters
 
-function QBCore.Functions.GetVehicles()
+function VantaCore.Functions.GetVehicles()
     return GetGamePool('CVehicle')
 end
 
-function QBCore.Functions.GetObjects()
+function VantaCore.Functions.GetObjects()
     return GetGamePool('CObject')
 end
 
-function QBCore.Functions.GetPlayers()
+function VantaCore.Functions.GetPlayers()
     return GetActivePlayers()
 end
 
-function QBCore.Functions.GetPlayersFromCoords(coords, distance)
+function VantaCore.Functions.GetPlayersFromCoords(coords, distance)
     local players = GetActivePlayers()
     local ped = PlayerPedId()
     if coords then
@@ -249,14 +249,14 @@ function QBCore.Functions.GetPlayersFromCoords(coords, distance)
     return closePlayers
 end
 
-function QBCore.Functions.GetClosestPlayer(coords)
+function VantaCore.Functions.GetClosestPlayer(coords)
     local ped = PlayerPedId()
     if coords then
         coords = type(coords) == 'table' and vec3(coords.x, coords.y, coords.z) or coords
     else
         coords = GetEntityCoords(ped)
     end
-    local closestPlayers = QBCore.Functions.GetPlayersFromCoords(coords)
+    local closestPlayers = VantaCore.Functions.GetPlayersFromCoords(coords)
     local closestDistance = -1
     local closestPlayer = -1
     for i = 1, #closestPlayers, 1 do
@@ -273,7 +273,7 @@ function QBCore.Functions.GetClosestPlayer(coords)
     return closestPlayer, closestDistance
 end
 
-function QBCore.Functions.GetPeds(ignoreList)
+function VantaCore.Functions.GetPeds(ignoreList)
     local pedPool = GetGamePool('CPed')
     local peds = {}
     local ignoreTable = {}
@@ -289,7 +289,7 @@ function QBCore.Functions.GetPeds(ignoreList)
     return peds
 end
 
-function QBCore.Functions.GetClosestPed(coords, ignoreList)
+function VantaCore.Functions.GetClosestPed(coords, ignoreList)
     local ped = PlayerPedId()
     if coords then
         coords = type(coords) == 'table' and vec3(coords.x, coords.y, coords.z) or coords
@@ -297,7 +297,7 @@ function QBCore.Functions.GetClosestPed(coords, ignoreList)
         coords = GetEntityCoords(ped)
     end
     ignoreList = ignoreList or {}
-    local peds = QBCore.Functions.GetPeds(ignoreList)
+    local peds = VantaCore.Functions.GetPeds(ignoreList)
     local closestDistance = -1
     local closestPed = -1
     for i = 1, #peds, 1 do
@@ -312,7 +312,7 @@ function QBCore.Functions.GetClosestPed(coords, ignoreList)
     return closestPed, closestDistance
 end
 
-function QBCore.Functions.GetClosestVehicle(coords)
+function VantaCore.Functions.GetClosestVehicle(coords)
     local ped = PlayerPedId()
     local vehicles = GetGamePool('CVehicle')
     local closestDistance = -1
@@ -334,7 +334,7 @@ function QBCore.Functions.GetClosestVehicle(coords)
     return closestVehicle, closestDistance
 end
 
-function QBCore.Functions.GetClosestObject(coords)
+function VantaCore.Functions.GetClosestObject(coords)
     local ped = PlayerPedId()
     local objects = GetGamePool('CObject')
     local closestDistance = -1
@@ -357,14 +357,14 @@ end
 
 -- Vehicle
 
-function QBCore.Functions.LoadModel(model, timeout)
+function VantaCore.Functions.LoadModel(model, timeout)
     timeout = timeout or 5000
     local modelName = model
     if type(modelName) ~= 'number' then modelName = joaat(model) end
     if HasModelLoaded(modelName) then return true, model end
 
     if not IsModelValid(modelName) and not IsModelInCdimage(modelName) then
-        print(('[QBCore] Model does not exist: %s'):format(modelName or model))
+        print(('[VantaCore] Model does not exist: %s'):format(modelName or model))
         return false, modelName
     end
 
@@ -376,7 +376,7 @@ function QBCore.Functions.LoadModel(model, timeout)
     return HasModelLoaded(modelName), modelName
 end
 
-function QBCore.Functions.SpawnVehicle(model, cb, coords, isnetworked, teleportInto)
+function VantaCore.Functions.SpawnVehicle(model, cb, coords, isnetworked, teleportInto)
     local ped = PlayerPedId()
     model = type(model) == 'string' and joaat(model) or model
     if not IsModelInCdimage(model) then return end
@@ -386,7 +386,7 @@ function QBCore.Functions.SpawnVehicle(model, cb, coords, isnetworked, teleportI
         coords = GetEntityCoords(ped)
     end
     isnetworked = isnetworked == nil or isnetworked
-    QBCore.Functions.LoadModel(model)
+    VantaCore.Functions.LoadModel(model)
     local veh = CreateVehicle(model, coords.x, coords.y, coords.z, coords.w, isnetworked, false)
     local netid = NetworkGetNetworkIdFromEntity(veh)
     SetVehicleHasBeenOwnedByPlayer(veh, true)
@@ -399,22 +399,22 @@ function QBCore.Functions.SpawnVehicle(model, cb, coords, isnetworked, teleportI
     if cb then cb(veh) end
 end
 
-function QBCore.Functions.DeleteVehicle(vehicle)
+function VantaCore.Functions.DeleteVehicle(vehicle)
     SetEntityAsMissionEntity(vehicle, true, true)
     DeleteVehicle(vehicle)
 end
 
-function QBCore.Functions.GetPlate(vehicle)
+function VantaCore.Functions.GetPlate(vehicle)
     if vehicle == 0 then return end
-    return QBCore.Shared.Trim(GetVehicleNumberPlateText(vehicle))
+    return VantaCore.Shared.Trim(GetVehicleNumberPlateText(vehicle))
 end
 
-function QBCore.Functions.GetVehicleLabel(vehicle)
+function VantaCore.Functions.GetVehicleLabel(vehicle)
     if vehicle == nil or vehicle == 0 then return end
     return GetLabelText(GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)))
 end
 
-function QBCore.Functions.GetVehicleProperties(vehicle)
+function VantaCore.Functions.GetVehicleProperties(vehicle)
     if DoesEntityExist(vehicle) then
         local pearlescentColor, wheelColor = GetVehicleExtraColours(vehicle)
 
@@ -477,14 +477,14 @@ function QBCore.Functions.GetVehicleProperties(vehicle)
 
         return {
             model = GetEntityModel(vehicle),
-            plate = QBCore.Functions.GetPlate(vehicle),
+            plate = VantaCore.Functions.GetPlate(vehicle),
             plateIndex = GetVehicleNumberPlateTextIndex(vehicle),
-            bodyHealth = QBCore.Shared.Round(GetVehicleBodyHealth(vehicle), 0.1),
-            engineHealth = QBCore.Shared.Round(GetVehicleEngineHealth(vehicle), 0.1),
-            tankHealth = QBCore.Shared.Round(GetVehiclePetrolTankHealth(vehicle), 0.1),
-            fuelLevel = QBCore.Shared.Round(GetVehicleFuelLevel(vehicle), 0.1),
-            dirtLevel = QBCore.Shared.Round(GetVehicleDirtLevel(vehicle), 0.1),
-            oilLevel = QBCore.Shared.Round(GetVehicleOilLevel(vehicle), 0.1),
+            bodyHealth = VantaCore.Shared.Round(GetVehicleBodyHealth(vehicle), 0.1),
+            engineHealth = VantaCore.Shared.Round(GetVehicleEngineHealth(vehicle), 0.1),
+            tankHealth = VantaCore.Shared.Round(GetVehiclePetrolTankHealth(vehicle), 0.1),
+            fuelLevel = VantaCore.Shared.Round(GetVehicleFuelLevel(vehicle), 0.1),
+            dirtLevel = VantaCore.Shared.Round(GetVehicleDirtLevel(vehicle), 0.1),
+            oilLevel = VantaCore.Shared.Round(GetVehicleOilLevel(vehicle), 0.1),
             color1 = colorPrimary,
             color2 = colorSecondary,
             pearlescentColor = pearlescentColor,
@@ -569,7 +569,7 @@ function QBCore.Functions.GetVehicleProperties(vehicle)
     end
 end
 
-function QBCore.Functions.SetVehicleProperties(vehicle, props)
+function VantaCore.Functions.SetVehicleProperties(vehicle, props)
     if DoesEntityExist(vehicle) then
         if props.extras then
             for id, enabled in pairs(props.extras) do
@@ -866,7 +866,7 @@ end
 
 -- Unused
 
-function QBCore.Functions.DrawText(x, y, width, height, scale, r, g, b, a, text)
+function VantaCore.Functions.DrawText(x, y, width, height, scale, r, g, b, a, text)
     -- Use local function instead
     SetTextFont(4)
     SetTextScale(scale, scale)
@@ -876,7 +876,7 @@ function QBCore.Functions.DrawText(x, y, width, height, scale, r, g, b, a, text)
     EndTextCommandDisplayText(x - width / 2, y - height / 2 + 0.005)
 end
 
-function QBCore.Functions.DrawText3D(x, y, z, text)
+function VantaCore.Functions.DrawText3D(x, y, z, text)
     -- Use local function instead
     SetTextScale(0.35, 0.35)
     SetTextFont(4)
@@ -892,11 +892,11 @@ function QBCore.Functions.DrawText3D(x, y, z, text)
     ClearDrawOrigin()
 end
 
-function QBCore.Functions.RequestAnimDict(animDict, timeout)
+function VantaCore.Functions.RequestAnimDict(animDict, timeout)
     timeout = timeout or 5000
     if HasAnimDictLoaded(animDict) then return true, animDict end
     if not DoesAnimDictExist(animDict) then
-        print(('[QBCore] Animation dictionary does not exist: %s'):format(animDict))
+        print(('[VantaCore] Animation dictionary does not exist: %s'):format(animDict))
         return false, animDict
     end
 
@@ -908,7 +908,7 @@ function QBCore.Functions.RequestAnimDict(animDict, timeout)
     return HasAnimDictLoaded(animDict), animDict
 end
 
-function QBCore.Functions.GetClosestBone(entity, list)
+function VantaCore.Functions.GetClosestBone(entity, list)
     local playerCoords, bone, coords, distance = GetEntityCoords(PlayerPedId())
     for _, element in pairs(list) do
         local boneCoords = GetWorldPositionOfEntityBone(entity, element.id or element)
@@ -927,7 +927,7 @@ function QBCore.Functions.GetClosestBone(entity, list)
     return bone, coords, distance
 end
 
-function QBCore.Functions.GetBoneDistance(entity, boneType, boneIndex)
+function VantaCore.Functions.GetBoneDistance(entity, boneType, boneIndex)
     local bone
     if boneType == 1 then
         bone = GetPedBoneIndex(entity, boneIndex)
@@ -939,17 +939,17 @@ function QBCore.Functions.GetBoneDistance(entity, boneType, boneIndex)
     return #(boneCoords - playerCoords)
 end
 
-function QBCore.Functions.AttachProp(ped, model, boneId, x, y, z, xR, yR, zR, vertex)
+function VantaCore.Functions.AttachProp(ped, model, boneId, x, y, z, xR, yR, zR, vertex)
     local modelHash = type(model) == 'string' and joaat(model) or model
     local bone = GetPedBoneIndex(ped, boneId)
-    QBCore.Functions.LoadModel(modelHash)
+    VantaCore.Functions.LoadModel(modelHash)
     local prop = CreateObject(modelHash, 1.0, 1.0, 1.0, 1, 1, 0)
     AttachEntityToEntity(prop, ped, bone, x, y, z, xR, yR, zR, 1, 1, 0, 1, not vertex and 2 or 0, 1)
     SetModelAsNoLongerNeeded(modelHash)
     return prop
 end
 
-function QBCore.Functions.SpawnClear(coords, radius)
+function VantaCore.Functions.SpawnClear(coords, radius)
     if coords then
         coords = type(coords) == 'table' and vec3(coords.x, coords.y, coords.z) or coords
     else
@@ -968,7 +968,7 @@ function QBCore.Functions.SpawnClear(coords, radius)
     return true
 end
 
-function QBCore.Functions.LoadAnimSet(animSet, timeout)
+function VantaCore.Functions.LoadAnimSet(animSet, timeout)
     timeout = timeout or 5000
     if HasAnimSetLoaded(animSet) then return true, animSet end
     RequestAnimSet(animSet)
@@ -981,7 +981,7 @@ function QBCore.Functions.LoadAnimSet(animSet, timeout)
     return HasAnimSetLoaded(animSet), animSet
 end
 
-function QBCore.Functions.LoadParticleDictionary(dictionary, timeout)
+function VantaCore.Functions.LoadParticleDictionary(dictionary, timeout)
     timeout = timeout or 5000
     if HasNamedPtfxAssetLoaded(dictionary) then return true, dictionary end
     RequestNamedPtfxAsset(dictionary)
@@ -994,13 +994,13 @@ function QBCore.Functions.LoadParticleDictionary(dictionary, timeout)
     return HasNamedPtfxAssetLoaded(dictionary), dictionary
 end
 
-function QBCore.Functions.StartParticleAtCoord(dict, ptName, looped, coords, rot, scale, alpha, color, duration)
+function VantaCore.Functions.StartParticleAtCoord(dict, ptName, looped, coords, rot, scale, alpha, color, duration)
     if coords then
         coords = type(coords) == 'table' and vec3(coords.x, coords.y, coords.z) or coords
     else
         coords = GetEntityCoords(PlayerPedId())
     end
-    QBCore.Functions.LoadParticleDictionary(dict)
+    VantaCore.Functions.LoadParticleDictionary(dict)
     UseParticleFxAssetNextCall(dict)
     SetPtfxAssetNextCall(dict)
     local particleHandle
@@ -1024,8 +1024,8 @@ function QBCore.Functions.StartParticleAtCoord(dict, ptName, looped, coords, rot
     return particleHandle
 end
 
-function QBCore.Functions.StartParticleOnEntity(dict, ptName, looped, entity, bone, offset, rot, scale, alpha, color, evolution, duration)
-    QBCore.Functions.LoadParticleDictionary(dict)
+function VantaCore.Functions.StartParticleOnEntity(dict, ptName, looped, entity, bone, offset, rot, scale, alpha, color, evolution, duration)
+    VantaCore.Functions.LoadParticleDictionary(dict)
     UseParticleFxAssetNextCall(dict)
     local particleHandle, boneID
     if bone and GetEntityType(entity) == 1 then
@@ -1064,16 +1064,16 @@ function QBCore.Functions.StartParticleOnEntity(dict, ptName, looped, entity, bo
     return particleHandle
 end
 
-function QBCore.Functions.GetStreetNametAtCoords(coords)
+function VantaCore.Functions.GetStreetNametAtCoords(coords)
     local streetname1, streetname2 = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
     return { main = GetStreetNameFromHashKey(streetname1), cross = GetStreetNameFromHashKey(streetname2) }
 end
 
-function QBCore.Functions.GetZoneAtCoords(coords)
+function VantaCore.Functions.GetZoneAtCoords(coords)
     return GetLabelText(GetNameOfZone(coords))
 end
 
-function QBCore.Functions.GetCardinalDirection(entity)
+function VantaCore.Functions.GetCardinalDirection(entity)
     entity = DoesEntityExist(entity) and entity or PlayerPedId()
     if DoesEntityExist(entity) then
         local heading = GetEntityHeading(entity)
@@ -1091,7 +1091,7 @@ function QBCore.Functions.GetCardinalDirection(entity)
     end
 end
 
-function QBCore.Functions.GetCurrentTime()
+function VantaCore.Functions.GetCurrentTime()
     local obj = {}
     obj.min = GetClockMinutes()
     obj.hour = GetClockHours()
@@ -1107,7 +1107,7 @@ function QBCore.Functions.GetCurrentTime()
     return obj
 end
 
-function QBCore.Functions.GetGroundZCoord(coords)
+function VantaCore.Functions.GetGroundZCoord(coords)
     if not coords then return end
 
     local retval, groundZ = GetGroundZFor_3dCoord(coords.x, coords.y, coords.z, 0)
@@ -1118,18 +1118,18 @@ function QBCore.Functions.GetGroundZCoord(coords)
     end
 end
 
-function QBCore.Functions.GetGroundHash(entity)
+function VantaCore.Functions.GetGroundHash(entity)
     local coords = GetEntityCoords(entity)
     local num = StartShapeTestCapsule(coords.x, coords.y, coords.z + 4, coords.x, coords.y, coords.z - 2.0, 1, 1, entity, 7)
     local retval, success, endCoords, surfaceNormal, materialHash, entityHit = GetShapeTestResultEx(num)
     return materialHash, entityHit, surfaceNormal, endCoords, success, retval
 end
 
-for functionName, func in pairs(QBCore.Functions) do
+for functionName, func in pairs(VantaCore.Functions) do
     if type(func) == 'function' then
         exports(functionName, func)
     end
 end
 
 -- Access a specific function directly:
--- exports['qb-core']:Notify('Hello Player!')
+-- exports['vanta-core']:Notify('Hello Player!')

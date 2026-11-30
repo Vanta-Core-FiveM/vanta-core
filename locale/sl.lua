@@ -19,7 +19,7 @@ local Translations = {
     }
 }
 
-if GetConvar('qb_locale', 'en') == 'sl' then
+if VantaCore.Config.Locale == 'sl' then
     Lang = Locale:new({
         phrases = Translations,
         warnOnMissing = true,

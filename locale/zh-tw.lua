@@ -9,17 +9,17 @@ local Translations = {
         item_not_exist              = '物品不存在',
         too_heavy                   = '背包已滿',
         location_not_exist          = '位置不存在',
-        duplicate_license           = '[QBCORE] - 發現重複的 Rockstar 授權',
-        no_valid_license            = '[QBCORE] - 找不到有效的 Rockstar 授權',
-        not_whitelisted             = '[QBCORE] - 您不在此伺服器的白名單中',
+        duplicate_license           = '[VANTA] - 發現重複的 Rockstar 授權',
+        no_valid_license            = '[VANTA] - 找不到有效的 Rockstar 授權',
+        not_whitelisted             = '[VANTA] - 您不在此伺服器的白名單中',
         server_already_open         = '伺服器已經開啟',
         server_already_closed       = '伺服器已經關閉',
         no_permission               = '您沒有此權限..',
         no_waypoint                 = '尚未設置導航點',
         tp_error                    = '傳送時發生錯誤',
-        ban_table_not_found         = '[QBCORE] - 無法在資料庫中找到封禁清單。請確認您已正確匯入 SQL 檔案。',
-        connecting_database_error   = '[QBCORE] - 連接資料庫時發生錯誤。請確保 SQL 伺服器正在運行,且 server.cfg 檔案中的設定正確。',
-        connecting_database_timeout = '[QBCORE] - 資料庫連接超時。請確保 SQL 伺服器正在運行,且 server.cfg 檔案中的設定正確。',
+        ban_table_not_found         = '[VANTA] - 無法在資料庫中找到封禁清單。請確認您已正確匯入 SQL 檔案。',
+        connecting_database_error   = '[VANTA] - 連接資料庫時發生錯誤。請確保 SQL 伺服器正在運行,且 server.cfg 檔案中的設定正確。',
+        connecting_database_timeout = '[VANTA] - 資料庫連接超時。請確保 SQL 伺服器正在運行,且 server.cfg 檔案中的設定正確。',
     },
     success = {
         server_opened = '伺服器已經開啟',
@@ -124,7 +124,7 @@ local Translations = {
     },
 }
 
-if GetConvar('qb_locale', 'en') == 'zh-tw' then
+if VantaCore.Config.Locale == 'zh-tw' then
     Lang = Locale:new({
         phrases = Translations,
         warnOnMissing = true,

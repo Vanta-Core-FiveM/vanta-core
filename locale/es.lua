@@ -17,8 +17,8 @@ local Translations = {
         no_permission = 'No tienes permisos para esto..',
         no_waypoint = 'No hay waypoint establecido.',
         tp_error = 'Error mientras se teletransporta.',
-        connecting_database_error   = '[QBCORE] - Un error en la base de datos sucedió mientras te conectabas al servidor (¿Está la SQL del servidor encendida?)',
-        connecting_database_timeout = '[QBCORE] - La conexión con la base de datos falló (¿Está la SQL del servidor encendida?)',
+        connecting_database_error   = '[VANTA] - Un error en la base de datos sucedió mientras te conectabas al servidor (¿Está la SQL del servidor encendida?)',
+        connecting_database_timeout = '[VANTA] - La conexión con la base de datos falló (¿Está la SQL del servidor encendida?)',
     },
     success = {
         server_opened = 'El servidor ha sido abierto',
@@ -123,7 +123,7 @@ local Translations = {
     },
 }
 
-if GetConvar('qb_locale', 'en') == 'es' then
+if VantaCore.Config.Locale == 'es' then
     Lang = Locale:new({
         phrases = Translations,
         warnOnMissing = true,

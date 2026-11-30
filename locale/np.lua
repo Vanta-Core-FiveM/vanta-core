@@ -9,17 +9,17 @@ local Translations = {
         item_not_exist              = 'वस्तु अवस्थित छैन',
         too_heavy                   = 'इन्वेन्टरी धेरै भरिएको छ',
         location_not_exist          = 'स्थान अवस्थित छैन',
-        duplicate_license           = '[QBCORE] - दोहोरिएको रकस्टार लाइसेन्स भेटियो',
-        no_valid_license            = '[QBCORE] - मान्य रकस्टार लाइसेन्स भेटिएन',
-        not_whitelisted             = '[QBCORE] - तपाईं यस सर्भरको लागि सेतो सूचीमा हुनुहुन्न',
+        duplicate_license           = '[VANTA] - दोहोरिएको रकस्टार लाइसेन्स भेटियो',
+        no_valid_license            = '[VANTA] - मान्य रकस्टार लाइसेन्स भेटिएन',
+        not_whitelisted             = '[VANTA] - तपाईं यस सर्भरको लागि सेतो सूचीमा हुनुहुन्न',
         server_already_open         = 'सर्भर पहिले नै खुल्ला छ',
         server_already_closed       = 'सर्भर पहिले नै बन्द छ',
         no_permission               = 'तपाईंलाई यसका लागि अनुमति छैन।',
         no_waypoint                 = 'वेपॉइंट सेट गरिएको छैन।',
         tp_error                    = 'टेलिपोर्ट गर्दा त्रुटि।',
-        ban_table_not_found         = '[QBCORE] - डाटाबेसमा प्रतिबन्ध तालिका फेला पार्न सकेन। कृपया तपाईंले SQL फाइल सही रूपमा आयात गरेको सुनिश्चित गर्नुहोस्।',
-        connecting_database_error   = '[QBCORE] - डाटाबेससँग जडान गर्दा त्रुटि भयो। कृपया SQL सर्भर चलिरहेको छ र server.cfg फाइलमा विवरणहरू सही छन् भन्ने सुनिश्चित गर्नुहोस्।',
-        connecting_database_timeout = '[QBCORE] - डाटाबेस जडानले समय समाप्त गर्यो। कृपया SQL सर्भर चलिरहेको छ र server.cfg फाइलमा विवरणहरू सही छन् भन्ने सुनिश्चित गर्नुहोस्।',
+        ban_table_not_found         = '[VANTA] - डाटाबेसमा प्रतिबन्ध तालिका फेला पार्न सकेन। कृपया तपाईंले SQL फाइल सही रूपमा आयात गरेको सुनिश्चित गर्नुहोस्।',
+        connecting_database_error   = '[VANTA] - डाटाबेससँग जडान गर्दा त्रुटि भयो। कृपया SQL सर्भर चलिरहेको छ र server.cfg फाइलमा विवरणहरू सही छन् भन्ने सुनिश्चित गर्नुहोस्।',
+        connecting_database_timeout = '[VANTA] - डाटाबेस जडानले समय समाप्त गर्यो। कृपया SQL सर्भर चलिरहेको छ र server.cfg फाइलमा विवरणहरू सही छन् भन्ने सुनिश्चित गर्नुहोस्।',
     },
     success = {
         server_opened = 'सर्भर खोलियो',
@@ -124,7 +124,7 @@ local Translations = {
     },
 }
 
-if GetConvar('qb_locale', 'en') == 'np' then
+if VantaCore.Config.Locale == 'np' then
     Lang = Locale:new({
         phrases = Translations,
         warnOnMissing = true,

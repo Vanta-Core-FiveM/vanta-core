@@ -9,17 +9,17 @@ local Translations = {
         item_not_exist              = 'Eşya mevcut değil',
         too_heavy                   = 'Envanter çok dolu',
         location_not_exist          = 'Konum mevcut değil',
-        duplicate_license           = '[QBCORE] - Aynı Rockstar Lisansı Bulundu',
-        no_valid_license            = '[QBCORE] - Geçerli Rockstar Lisansı Bulunamadı',
-        not_whitelisted             = '[QBCORE] - Bu sunucu için beyaz listedesiniz',
+        duplicate_license           = '[VANTA] - Aynı Rockstar Lisansı Bulundu',
+        no_valid_license            = '[VANTA] - Geçerli Rockstar Lisansı Bulunamadı',
+        not_whitelisted             = '[VANTA] - Bu sunucu için beyaz listedesiniz',
         server_already_open         = 'Sunucu zaten açık',
         server_already_closed       = 'Sunucu zaten kapalı',
         no_permission               = 'Bu işlem için yetkiniz yok...',
         no_waypoint                 = 'Bir işaret noktası ayarlanmamış.',
         tp_error                    = 'Taşınırken hata oluştu.',
-        ban_table_not_found         = '[QBCORE] - Veritabanında yasaklılar tablosu bulunamadı. Lütfen SQL dosyasının doğru şekilde yüklendiğinden emin olun.',
-        connecting_database_error   = '[QBCORE] - Veritabanına bağlanırken hata oluştu. SQL sunucusunun çalıştığından ve server.cfg dosyasındaki bilgilerin doğru olduğundan emin olun.',
-        connecting_database_timeout = '[QBCORE] - Veritabanı bağlantısı zaman aşımına uğradı. SQL sunucusunun çalıştığından ve server.cfg dosyasındaki bilgilerin doğru olduğundan emin olun.',
+        ban_table_not_found         = '[VANTA] - Veritabanında yasaklılar tablosu bulunamadı. Lütfen SQL dosyasının doğru şekilde yüklendiğinden emin olun.',
+        connecting_database_error   = '[VANTA] - Veritabanına bağlanırken hata oluştu. SQL sunucusunun çalıştığından ve server.cfg dosyasındaki bilgilerin doğru olduğundan emin olun.',
+        connecting_database_timeout = '[VANTA] - Veritabanı bağlantısı zaman aşımına uğradı. SQL sunucusunun çalıştığından ve server.cfg dosyasındaki bilgilerin doğru olduğundan emin olun.',
     },
     success = {
         server_opened = 'Sunucu açıldı',
@@ -124,7 +124,7 @@ local Translations = {
     },
 }
 
-if GetConvar('qb_locale', 'en') == 'tr' then
+if VantaCore.Config.Locale == 'tr' then
     Lang = Locale:new({
         phrases = Translations,
         warnOnMissing = true,

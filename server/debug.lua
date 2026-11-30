@@ -27,24 +27,24 @@ local function tPrint(tbl, indent)
     end
 end
 
-RegisterNetEvent('QBCore:DebugSomething', function(tbl, indent, resource)
+VantaCompat.RegisterNetEvent('Vanta:DebugSomething', function(tbl, indent, resource)
     resource = resource or 'unknown'
     print(('^4[ %s : DEBUG]^0'):format(resource))
     tPrint(tbl, indent)
     print('^4[ END DEBUG ]^0')
 end)
 
-function QBCore.Debug(tbl, indent)
-    local resource = GetInvokingResource() or 'qb-core'
+function VantaCore.Debug(tbl, indent)
+    local resource = GetInvokingResource() or GetCurrentResourceName()
     print(('^4[ %s : DEBUG]^0'):format(resource))
     tPrint(tbl, indent)
     print('^4[ END DEBUG ]^0')
 end
 
-function QBCore.ShowError(resource, msg)
+function VantaCore.ShowError(resource, msg)
     print(('^1[%s:ERROR]^0 %s'):format(resource, msg))
 end
 
-function QBCore.ShowSuccess(resource, msg)
+function VantaCore.ShowSuccess(resource, msg)
     print(('^2[%s:LOG]^0 %s'):format(resource, msg))
 end

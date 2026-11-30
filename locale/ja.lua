@@ -9,16 +9,16 @@ local Translations = {
         item_not_exist              = 'アイテムがありません',
         too_heavy                   = 'インベントリが満杯です',
         location_not_exist          = 'その位置は存在しません',
-        duplicate_license           = '[QBCORE] - Rockstarライセンスが重複しています',
-        no_valid_license            = '[QBCORE] - 有効なRockstarライセンスが見つかりません',
-        not_whitelisted             = '[QBCORE] - あなたはホワイトリストに登録されていません',
+        duplicate_license           = '[VANTA] - Rockstarライセンスが重複しています',
+        no_valid_license            = '[VANTA] - 有効なRockstarライセンスが見つかりません',
+        not_whitelisted             = '[VANTA] - あなたはホワイトリストに登録されていません',
         server_already_open         = 'サーバーは既にオープンしています',
         server_already_closed       = 'サーバーは既にクローズしています',
         no_permission               = '権限がありません',
         no_waypoint                 = 'ウェイポイントが設定されていません',
         tp_error                    = 'テレポート中にエラーが発生しました',
-        connecting_database_error   = '[QBCORE] - サーバーへの接続中にデータベースエラーが発生しました(SQLサーバの稼働を確認してください)',
-        connecting_database_timeout = '[QBCORE] - データベースへの接続がタイムアウトしました(SQLサーバーの稼働を確認してください)',
+        connecting_database_error   = '[VANTA] - サーバーへの接続中にデータベースエラーが発生しました(SQLサーバの稼働を確認してください)',
+        connecting_database_timeout = '[VANTA] - データベースへの接続がタイムアウトしました(SQLサーバーの稼働を確認してください)',
     },
     success = {
         server_opened = 'サーバーをオープンしました',
@@ -123,7 +123,7 @@ local Translations = {
     },
 }
 
-if GetConvar('qb_locale', 'en') == 'ja' then
+if VantaCore.Config.Locale == 'ja' then
     Lang = Locale:new({
         phrases = Translations,
         warnOnMissing = true,

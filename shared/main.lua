@@ -1,16 +1,16 @@
-QBCore.Shared = {}
-QBCore.ClientCallbacks = {}
-QBCore.ServerCallbacks = {}
+VantaCore.Shared = {}
+VantaCore.ClientCallbacks = {}
+VantaCore.ServerCallbacks = {}
 
 --- @param filters ('Config'|'Shared'|'ClientCallbacks'|'ServerCallbacks'|'PlayerData'|'Functions'|'Players'|'PlayersByCitizenId'|'Player_Buckets'|'Entity_Buckets'|'UsableItems'|'Commands')[]?
 --- @return table
 local function GetCoreObject(filters)
-    if not filters then return QBCore end
+    if not filters then return VantaCore end
     local results = {}
     for i = 1, #filters do
         local key = filters[i]
-        if QBCore[key] then
-            results[key] = QBCore[key]
+        if VantaCore[key] then
+            results[key] = VantaCore[key]
         end
     end
     return results
@@ -21,7 +21,7 @@ exports('GetCoreObject', GetCoreObject)
 --- @param item string?
 --- @return table?
 function GetShared(namespace, item)
-    local ns = QBCore.Shared[namespace]
+    local ns = VantaCore.Shared[namespace]
     if not ns then return nil end
 
     return item and ns[item] or ns

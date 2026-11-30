@@ -1,6 +1,6 @@
-QBCore.Players            = {}
-QBCore.Player             = {}
-QBCore.PlayersByCitizenId = {}
+VantaCore.Players            = {}
+VantaCore.Player             = {}
+VantaCore.PlayersByCitizenId = {}
 local resourceName        = GetCurrentResourceName()
 
 -- ─────────────────────────── Player class ───────────────────────────────────
@@ -54,24 +54,24 @@ end
 function Player:UpdateClient(key, val)
     if self.Offline then return end
     if key then
-        TriggerEvent('QBCore:Server:OnPlayerUpdated', self.PlayerData.source, key, val)
-        TriggerClientEvent('QBCore:Client:OnPlayerUpdated', self.PlayerData.source, key, val)
+        TriggerEvent('Vanta:Server:OnPlayerUpdated', self.PlayerData.source, key, val)
+        TriggerClientEvent('Vanta:Client:OnPlayerUpdated', self.PlayerData.source, key, val)
     else
-        TriggerEvent('QBCore:Player:SetPlayerData', self.PlayerData)
-        TriggerEvent('QBCore:Server:OnPlayerUpdated', self.PlayerData.source, 'all', self.PlayerData)
-        TriggerClientEvent('QBCore:Client:OnPlayerUpdated', self.PlayerData.source, 'all', self.PlayerData)
+        TriggerEvent('Vanta:Player:SetPlayerData', self.PlayerData)
+        TriggerEvent('Vanta:Server:OnPlayerUpdated', self.PlayerData.source, 'all', self.PlayerData)
+        TriggerClientEvent('Vanta:Client:OnPlayerUpdated', self.PlayerData.source, 'all', self.PlayerData)
     end
 end
 
 function Player:SetJob(job, grade)
     job   = job:lower()
     grade = grade or '0'
-    if not QBCore.Shared.Jobs[job] then return false end
+    if not VantaCore.Shared.Jobs[job] then return false end
     self.PlayerData.job = {
         name   = job,
-        label  = QBCore.Shared.Jobs[job].label,
-        onduty = QBCore.Shared.Jobs[job].defaultDuty,
-        type   = QBCore.Shared.Jobs[job].type or 'none',
+        label  = VantaCore.Shared.Jobs[job].label,
+        onduty = VantaCore.Shared.Jobs[job].defaultDuty,
+        type   = VantaCore.Shared.Jobs[job].type or 'none',
         grade  = {
             name    = 'No Grades',
             level   = 0,
@@ -80,7 +80,7 @@ function Player:SetJob(job, grade)
         }
     }
     local gradeKey      = tostring(grade)
-    local jobGradeInfo  = QBCore.Shared.Jobs[job].grades[gradeKey]
+    local jobGradeInfo  = VantaCore.Shared.Jobs[job].grades[gradeKey]
     if jobGradeInfo then
         self.PlayerData.job.grade.name    = jobGradeInfo.name
         self.PlayerData.job.grade.level   = tonumber(gradeKey)
@@ -97,10 +97,10 @@ end
 function Player:SetGang(gang, grade)
     gang  = gang:lower()
     grade = grade or '0'
-    if not QBCore.Shared.Gangs[gang] then return false end
+    if not VantaCore.Shared.Gangs[gang] then return false end
     self.PlayerData.gang = {
         name  = gang,
-        label = QBCore.Shared.Gangs[gang].label,
+        label = VantaCore.Shared.Gangs[gang].label,
         grade = {
             name   = 'No Grades',
             level  = 0,
@@ -108,7 +108,7 @@ function Player:SetGang(gang, grade)
         }
     }
     local gradeKey       = tostring(grade)
-    local gangGradeInfo  = QBCore.Shared.Gangs[gang].grades[gradeKey]
+    local gangGradeInfo  = VantaCore.Shared.Gangs[gang].grades[gradeKey]
     if gangGradeInfo then
         self.PlayerData.gang.grade.name   = gangGradeInfo.name
         self.PlayerData.gang.grade.level  = tonumber(gradeKey)
@@ -122,11 +122,11 @@ function Player:SetGang(gang, grade)
 end
 
 function Player:Notify(text, notifyType, length)
-    TriggerClientEvent('QBCore:Notify', self.PlayerData.source, text, notifyType, length)
+    TriggerClientEvent('Vanta:Notify', self.PlayerData.source, text, notifyType, length)
 end
 
 function Player:HasItem(items, amount)
-    return QBCore.Functions.HasItem(self.PlayerData.source, items, amount)
+    return VantaCore.Functions.HasItem(self.PlayerData.source, items, amount)
 end
 
 function Player:GetName()
@@ -192,7 +192,7 @@ function Player:AddMoney(moneytype, amount, reason)
     if not self.Offline then
         self:UpdateClient('money', self.PlayerData.money)
         local logExtra = amount > 100000
-        TriggerEvent('qb-log:server:CreateLog', 'playermoney', 'AddMoney', 'lightgreen',
+        TriggerEvent(VantaCore.Config.Integrations.LogEvent, 'playermoney', 'AddMoney', 'lightgreen',
             '**' .. self.PlayerData.name ..
             ' (citizenid: ' .. self.PlayerData.citizenid ..
             ' | id: ' .. self.PlayerData.source .. ')** $' .. amount ..
@@ -200,8 +200,8 @@ function Player:AddMoney(moneytype, amount, reason)
             ' balance: ' .. self.PlayerData.money[moneytype] ..
             ' reason: ' .. reason, logExtra)
         TriggerClientEvent('hud:client:OnMoneyChange', self.PlayerData.source, moneytype, amount, false)
-        TriggerClientEvent('QBCore:Client:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'add', reason)
-        TriggerEvent('QBCore:Server:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'add', reason)
+        TriggerClientEvent('Vanta:Client:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'add', reason)
+        TriggerEvent('Vanta:Server:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'add', reason)
     end
     return true
 end
@@ -212,17 +212,17 @@ function Player:RemoveMoney(moneytype, amount, reason)
     amount    = tonumber(amount)
     if not amount or amount < 0 then return end
     if not self.PlayerData.money[moneytype] then return false end
-    for _, mtype in pairs(QBCore.Config.Money.DontAllowMinus) do
+    for _, mtype in pairs(VantaCore.Config.Money.DontAllowMinus) do
         if mtype == moneytype and (self.PlayerData.money[moneytype] - amount) < 0 then
             return false
         end
     end
-    if self.PlayerData.money[moneytype] - amount < QBCore.Config.Money.MinusLimit then return false end
+    if self.PlayerData.money[moneytype] - amount < VantaCore.Config.Money.MinusLimit then return false end
     self.PlayerData.money[moneytype] = self.PlayerData.money[moneytype] - amount
     if not self.Offline then
         self:UpdateClient('money', self.PlayerData.money)
         local logExtra = amount > 100000
-        TriggerEvent('qb-log:server:CreateLog', 'playermoney', 'RemoveMoney', 'red',
+        TriggerEvent(VantaCore.Config.Integrations.LogEvent, 'playermoney', 'RemoveMoney', 'red',
             '**' .. self.PlayerData.name ..
             ' (citizenid: ' .. self.PlayerData.citizenid ..
             ' | id: ' .. self.PlayerData.source .. ')** $' .. amount ..
@@ -231,10 +231,10 @@ function Player:RemoveMoney(moneytype, amount, reason)
             ' reason: ' .. reason, logExtra)
         TriggerClientEvent('hud:client:OnMoneyChange', self.PlayerData.source, moneytype, amount, true)
         if moneytype == 'bank' then
-            TriggerClientEvent('qb-phone:client:RemoveBankMoney', self.PlayerData.source, amount)
+            TriggerClientEvent(VantaCore.Config.Integrations.PhoneRemoveBankEvent, self.PlayerData.source, amount)
         end
-        TriggerClientEvent('QBCore:Client:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'remove', reason)
-        TriggerEvent('QBCore:Server:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'remove', reason)
+        TriggerClientEvent('Vanta:Client:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'remove', reason)
+        TriggerEvent('Vanta:Server:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'remove', reason)
     end
     return true
 end
@@ -249,7 +249,7 @@ function Player:SetMoney(moneytype, amount, reason)
     self.PlayerData.money[moneytype] = amount
     if not self.Offline then
         self:UpdateClient('money', self.PlayerData.money)
-        TriggerEvent('qb-log:server:CreateLog', 'playermoney', 'SetMoney', 'green',
+        TriggerEvent(VantaCore.Config.Integrations.LogEvent, 'playermoney', 'SetMoney', 'green',
             '**' .. self.PlayerData.name ..
             ' (citizenid: ' .. self.PlayerData.citizenid ..
             ' | id: ' .. self.PlayerData.source .. ')** $' .. amount ..
@@ -257,8 +257,8 @@ function Player:SetMoney(moneytype, amount, reason)
             ' balance: ' .. self.PlayerData.money[moneytype] ..
             ' reason: ' .. reason)
         TriggerClientEvent('hud:client:OnMoneyChange', self.PlayerData.source, moneytype, math.abs(difference), difference < 0)
-        TriggerClientEvent('QBCore:Client:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'set', reason)
-        TriggerEvent('QBCore:Server:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'set', reason)
+        TriggerClientEvent('Vanta:Client:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'set', reason)
+        TriggerEvent('Vanta:Server:OnMoneyChange', self.PlayerData.source, moneytype, amount, 'set', reason)
     end
     return true
 end
@@ -270,15 +270,15 @@ end
 
 function Player:Save()
     if self.Offline then
-        QBCore.Player.SaveOffline(self.PlayerData)
+        VantaCore.Player.SaveOffline(self.PlayerData)
     else
-        QBCore.Player.Save(self.PlayerData.source)
+        VantaCore.Player.Save(self.PlayerData.source)
     end
 end
 
 function Player:Logout()
     if self.Offline then return end
-    QBCore.Player.Logout(self.PlayerData.source)
+    VantaCore.Player.Logout(self.PlayerData.source)
 end
 
 function Player:AddMethod(methodName, handler)
@@ -320,86 +320,86 @@ end
 
 -- ─────────────────────────── login / logout ─────────────────────────────────
 
-function QBCore.Player.Login(source, citizenid, newData)
+function VantaCore.Player.Login(source, citizenid, newData)
     if source and source ~= '' then
         if citizenid then
-            local license    = QBCore.Functions.GetIdentifier(source, 'license')
+            local license    = VantaCore.Functions.GetIdentifier(source, 'license')
             local PlayerData = MySQL.prepare.await('SELECT * FROM players where citizenid = ?', { citizenid })
             if PlayerData and license == PlayerData.license then
                 decodePlayerFields(PlayerData)
-                QBCore.Player.CheckPlayerData(source, PlayerData)
+                VantaCore.Player.CheckPlayerData(source, PlayerData)
             else
                 DropPlayer(source, Lang:t('info.exploit_dropped'))
-                TriggerEvent('qb-log:server:CreateLog', 'anticheat', 'Anti-Cheat', 'white', GetPlayerName(source) .. ' Has Been Dropped For Character Joining Exploit', false)
+                TriggerEvent(VantaCore.Config.Integrations.LogEvent, 'anticheat', 'Anti-Cheat', 'white', GetPlayerName(source) .. ' Has Been Dropped For Character Joining Exploit', false)
                 return false
             end
         else
-            QBCore.Player.CheckPlayerData(source, newData)
+            VantaCore.Player.CheckPlayerData(source, newData)
         end
         return true
     else
-        QBCore.ShowError(resourceName, 'ERROR QBCORE.PLAYER.LOGIN - NO SOURCE GIVEN!')
+        VantaCore.ShowError(resourceName, 'ERROR VANTACORE.PLAYER.LOGIN - NO SOURCE GIVEN!')
         return false
     end
 end
 
-function QBCore.Player.Logout(source)
-    local player = QBCore.Players[source]
+function VantaCore.Player.Logout(source)
+    local player = VantaCore.Players[source]
     if not player then return end
     player.Functions.Save()
-    TriggerClientEvent('QBCore:Client:OnPlayerUnload', source)
-    TriggerEvent('QBCore:Server:OnPlayerUnload', source)
-    QBCore.PlayersByCitizenId[player.PlayerData.citizenid] = nil
-    QBCore.Players[source] = nil
+    TriggerClientEvent('Vanta:Client:OnPlayerUnload', source)
+    TriggerEvent('Vanta:Server:OnPlayerUnload', source)
+    VantaCore.PlayersByCitizenId[player.PlayerData.citizenid] = nil
+    VantaCore.Players[source] = nil
 end
 
 -- ─────────────────────────── offline player lookups ─────────────────────────
 
-function QBCore.Player.GetOfflinePlayer(citizenid)
+function VantaCore.Player.GetOfflinePlayer(citizenid)
     if not citizenid then return nil end
     local PlayerData = MySQL.prepare.await('SELECT * FROM players where citizenid = ?', { citizenid })
     if PlayerData then
         decodePlayerFields(PlayerData)
-        return QBCore.Player.CheckPlayerData(nil, PlayerData)
+        return VantaCore.Player.CheckPlayerData(nil, PlayerData)
     end
     return nil
 end
 
-function QBCore.Player.GetPlayerByLicense(license)
+function VantaCore.Player.GetPlayerByLicense(license)
     if not license then return nil end
-    local source = QBCore.Functions.GetSource(license)
+    local source = VantaCore.Functions.GetSource(license)
     if source > 0 then
-        return QBCore.Players[source]
+        return VantaCore.Players[source]
     else
-        return QBCore.Player.GetOfflinePlayerByLicense(license)
+        return VantaCore.Player.GetOfflinePlayerByLicense(license)
     end
 end
 
-function QBCore.Player.GetOfflinePlayerByLicense(license)
+function VantaCore.Player.GetOfflinePlayerByLicense(license)
     if not license then return nil end
     local PlayerData = MySQL.prepare.await('SELECT * FROM players where license = ?', { license })
     if PlayerData then
         decodePlayerFields(PlayerData)
-        return QBCore.Player.CheckPlayerData(nil, PlayerData)
+        return VantaCore.Player.CheckPlayerData(nil, PlayerData)
     end
     return nil
 end
 
 -- ─────────────────────────── data validation / construction ─────────────────
 
-function QBCore.Player.CheckPlayerData(source, PlayerData)
+function VantaCore.Player.CheckPlayerData(source, PlayerData)
     PlayerData    = PlayerData or {}
     local Offline = not source
 
     if source then
         PlayerData.source  = source
-        PlayerData.license = PlayerData.license or QBCore.Functions.GetIdentifier(source, 'license')
+        PlayerData.license = PlayerData.license or VantaCore.Functions.GetIdentifier(source, 'license')
         PlayerData.name    = GetPlayerName(source)
     end
 
     local validatedJob = false
     if PlayerData.job and PlayerData.job.name ~= nil and PlayerData.job.grade and PlayerData.job.grade.level ~= nil then
-        local jobInfo = QBCore.Shared.Jobs[PlayerData.job.name]
+        local jobInfo = VantaCore.Shared.Jobs[PlayerData.job.name]
         if jobInfo then
             local jobGradeInfo = jobInfo.grades[tostring(PlayerData.job.grade.level)]
             if jobGradeInfo then
@@ -417,7 +417,7 @@ function QBCore.Player.CheckPlayerData(source, PlayerData)
 
     local validatedGang = false
     if PlayerData.gang and PlayerData.gang.name ~= nil and PlayerData.gang.grade and PlayerData.gang.grade.level ~= nil then
-        local gangInfo = QBCore.Shared.Gangs[PlayerData.gang.name]
+        local gangInfo = VantaCore.Shared.Gangs[PlayerData.gang.name]
         if gangInfo then
             local gangGradeInfo = gangInfo.grades[tostring(PlayerData.gang.grade.level)]
             if gangGradeInfo then
@@ -433,29 +433,29 @@ function QBCore.Player.CheckPlayerData(source, PlayerData)
 
     if not validatedGang then PlayerData.gang = nil end
 
-    applyDefaults(PlayerData, QBCore.Config.Player.PlayerDefaults)
+    applyDefaults(PlayerData, VantaCore.Config.Player.PlayerDefaults)
 
-    if PlayerData.job and QBCore.Shared.ForceJobDefaultDutyAtLogin then
-        local jobInfo = QBCore.Shared.Jobs[PlayerData.job.name]
+    if PlayerData.job and VantaCore.Shared.ForceJobDefaultDutyAtLogin then
+        local jobInfo = VantaCore.Shared.Jobs[PlayerData.job.name]
         if jobInfo then
             PlayerData.job.onduty = jobInfo.defaultDuty
         end
     end
 
-    if not Offline and GetResourceState('qb-inventory') ~= 'missing' then
-        PlayerData.items = exports['qb-inventory']:LoadInventory(PlayerData.source, PlayerData.citizenid)
+    if not Offline and GetResourceState(VantaCore.Config.Integrations.Inventory) ~= 'missing' then
+        PlayerData.items = exports[VantaCore.Config.Integrations.Inventory]:LoadInventory(PlayerData.source, PlayerData.citizenid)
     end
 
-    return QBCore.Player.CreatePlayer(PlayerData, Offline)
+    return VantaCore.Player.CreatePlayer(PlayerData, Offline)
 end
 
-function QBCore.Player.CreatePlayer(PlayerData, Offline)
+function VantaCore.Player.CreatePlayer(PlayerData, Offline)
     local player = Player.new(PlayerData, Offline)
     if Offline then return player end
-    QBCore.Players[PlayerData.source]               = player
-    QBCore.PlayersByCitizenId[PlayerData.citizenid] = player
-    QBCore.Player.Save(PlayerData.source)
-    TriggerEvent('QBCore:Server:PlayerLoaded', player)
+    VantaCore.Players[PlayerData.source]               = player
+    VantaCore.PlayersByCitizenId[PlayerData.citizenid] = player
+    VantaCore.Player.Save(PlayerData.source)
+    TriggerEvent('Vanta:Server:PlayerLoaded', player)
     player:UpdateClient()
     return player
 end
@@ -466,29 +466,29 @@ local function forEachPlayer(ids, fn)
     local idType = type(ids)
     if idType == 'number' then
         if ids == -1 then
-            for _, v in pairs(QBCore.Players) do fn(v) end
-        elseif QBCore.Players[ids] then
-            fn(QBCore.Players[ids])
+            for _, v in pairs(VantaCore.Players) do fn(v) end
+        elseif VantaCore.Players[ids] then
+            fn(VantaCore.Players[ids])
         end
     elseif idType == 'table' and table.type(ids) == 'array' then
         for i = 1, #ids do forEachPlayer(ids[i], fn) end
     end
 end
 
-function QBCore.Functions.AddPlayerMethod(ids, methodName, handler)
+function VantaCore.Functions.AddPlayerMethod(ids, methodName, handler)
     forEachPlayer(ids, function(v) v:AddMethod(methodName, handler) end)
 end
 
-function QBCore.Functions.AddPlayerField(ids, fieldName, data)
+function VantaCore.Functions.AddPlayerField(ids, fieldName, data)
     forEachPlayer(ids, function(v) v:AddField(fieldName, data) end)
 end
 
 -- ─────────────────────────── save / persistence ─────────────────────────────
 
-function QBCore.Player.Save(source)
+function VantaCore.Player.Save(source)
     local ped        = GetPlayerPed(source)
     local pcoords    = GetEntityCoords(ped)
-    local PlayerData = QBCore.Players[source] and QBCore.Players[source].PlayerData
+    local PlayerData = VantaCore.Players[source] and VantaCore.Players[source].PlayerData
     if PlayerData then
         MySQL.insert('INSERT INTO players (citizenid, cid, license, name, money, charinfo, job, gang, position, metadata) VALUES (:citizenid, :cid, :license, :name, :money, :charinfo, :job, :gang, :position, :metadata) ON DUPLICATE KEY UPDATE cid = :cid, name = :name, money = :money, charinfo = :charinfo, job = :job, gang = :gang, position = :position, metadata = :metadata', {
             citizenid = PlayerData.citizenid,
@@ -502,14 +502,14 @@ function QBCore.Player.Save(source)
             position  = json.encode(pcoords),
             metadata  = json.encode(PlayerData.metadata)
         })
-        if GetResourceState('qb-inventory') ~= 'missing' then exports['qb-inventory']:SaveInventory(source) end
-        QBCore.ShowSuccess(resourceName, PlayerData.name .. ' PLAYER SAVED!')
+        if GetResourceState(VantaCore.Config.Integrations.Inventory) ~= 'missing' then exports[VantaCore.Config.Integrations.Inventory]:SaveInventory(source) end
+        VantaCore.ShowSuccess(resourceName, PlayerData.name .. ' PLAYER SAVED!')
     else
-        QBCore.ShowError(resourceName, 'ERROR QBCORE.PLAYER.SAVE - PLAYERDATA IS EMPTY!')
+        VantaCore.ShowError(resourceName, 'ERROR VANTACORE.PLAYER.SAVE - PLAYERDATA IS EMPTY!')
     end
 end
 
-function QBCore.Player.SaveOffline(PlayerData)
+function VantaCore.Player.SaveOffline(PlayerData)
     if PlayerData then
         MySQL.insert('INSERT INTO players (citizenid, cid, license, name, money, charinfo, job, gang, position, metadata) VALUES (:citizenid, :cid, :license, :name, :money, :charinfo, :job, :gang, :position, :metadata) ON DUPLICATE KEY UPDATE cid = :cid, name = :name, money = :money, charinfo = :charinfo, job = :job, gang = :gang, position = :position, metadata = :metadata', {
             citizenid = PlayerData.citizenid,
@@ -523,10 +523,10 @@ function QBCore.Player.SaveOffline(PlayerData)
             position  = json.encode(PlayerData.position),
             metadata  = json.encode(PlayerData.metadata)
         })
-        if GetResourceState('qb-inventory') ~= 'missing' then exports['qb-inventory']:SaveInventory(PlayerData, true) end
-        QBCore.ShowSuccess(resourceName, PlayerData.name .. ' OFFLINE PLAYER SAVED!')
+        if GetResourceState(VantaCore.Config.Integrations.Inventory) ~= 'missing' then exports[VantaCore.Config.Integrations.Inventory]:SaveInventory(PlayerData, true) end
+        VantaCore.ShowSuccess(resourceName, PlayerData.name .. ' OFFLINE PLAYER SAVED!')
     else
-        QBCore.ShowError(resourceName, 'ERROR QBCORE.PLAYER.SAVEOFFLINE - PLAYERDATA IS EMPTY!')
+        VantaCore.ShowError(resourceName, 'ERROR VANTACORE.PLAYER.SAVEOFFLINE - PLAYERDATA IS EMPTY!')
     end
 end
 
@@ -547,8 +547,8 @@ local playertables = {
     { table = 'player_vehicles' },
 }
 
-function QBCore.Player.DeleteCharacter(source, citizenid)
-    local license = QBCore.Functions.GetIdentifier(source, 'license')
+function VantaCore.Player.DeleteCharacter(source, citizenid)
+    local license = VantaCore.Functions.GetIdentifier(source, 'license')
     local result  = MySQL.scalar.await('SELECT license FROM players where citizenid = ?', { citizenid })
     if license == result then
         local query   = 'DELETE FROM %s WHERE citizenid = ?'
@@ -558,27 +558,27 @@ function QBCore.Player.DeleteCharacter(source, citizenid)
         end
         MySQL.transaction(queries, function(result2)
             if result2 then
-                TriggerEvent('qb-log:server:CreateLog', 'joinleave', 'Character Deleted', 'red',
+                TriggerEvent(VantaCore.Config.Integrations.LogEvent, 'joinleave', 'Character Deleted', 'red',
                     '**' .. GetPlayerName(source) .. '** ' .. license .. ' deleted **' .. citizenid .. '**..')
             end
         end)
     else
         DropPlayer(source, Lang:t('info.exploit_dropped'))
-        TriggerEvent('qb-log:server:CreateLog', 'anticheat', 'Anti-Cheat', 'white', GetPlayerName(source) .. ' Has Been Dropped For Character Deletion Exploit', true)
+        TriggerEvent(VantaCore.Config.Integrations.LogEvent, 'anticheat', 'Anti-Cheat', 'white', GetPlayerName(source) .. ' Has Been Dropped For Character Deletion Exploit', true)
     end
 end
 
-function QBCore.Player.ForceDeleteCharacter(citizenid)
+function VantaCore.Player.ForceDeleteCharacter(citizenid)
     local result = MySQL.scalar.await('SELECT license FROM players where citizenid = ?', { citizenid })
     if not result then return end
     local query    = 'DELETE FROM %s WHERE citizenid = ?'
     local queries  = {}
-    local existing = QBCore.Functions.GetPlayerByCitizenId(citizenid)
+    local existing = VantaCore.Functions.GetPlayerByCitizenId(citizenid)
     if existing then
         local src = existing.PlayerData.source
         -- clear refs to prevent playerDropped from saving
-        QBCore.Players[src] = nil
-        QBCore.PlayersByCitizenId[citizenid] = nil
+        VantaCore.Players[src] = nil
+        VantaCore.PlayersByCitizenId[citizenid] = nil
         DropPlayer(src, 'An admin deleted the character which you are currently using')
     end
     for i = 1, #playertables do
@@ -586,7 +586,7 @@ function QBCore.Player.ForceDeleteCharacter(citizenid)
     end
     MySQL.transaction(queries, function(result2)
         if result2 then
-            TriggerEvent('qb-log:server:CreateLog', 'joinleave', 'Character Force Deleted', 'red',
+            TriggerEvent(VantaCore.Config.Integrations.LogEvent, 'joinleave', 'Character Force Deleted', 'red',
                 'Character **' .. citizenid .. '** got deleted')
         end
     end)
@@ -597,7 +597,7 @@ end
 local function createUniqueId(generator, query, retries)
     retries = (retries or 0) + 1
     if retries > 100 then
-        QBCore.ShowError(resourceName, 'createUniqueId: exceeded 100 retries')
+        VantaCore.ShowError(resourceName, 'createUniqueId: exceeded 100 retries')
         return nil
     end
     local value  = generator()
@@ -606,42 +606,42 @@ local function createUniqueId(generator, query, retries)
     return createUniqueId(generator, query, retries)
 end
 
-function QBCore.Player.CreateCitizenId()
+function VantaCore.Player.CreateCitizenId()
     return createUniqueId(
-        function() return tostring(QBCore.Shared.RandomStr(3) .. QBCore.Shared.RandomInt(5)):upper() end,
+        function() return tostring(VantaCore.Shared.RandomStr(3) .. VantaCore.Shared.RandomInt(5)):upper() end,
         'SELECT EXISTS(SELECT 1 FROM players WHERE citizenid = ?) AS uniqueCheck'
     )
 end
 
-function QBCore.Functions.CreateAccountNumber()
+function VantaCore.Functions.CreateAccountNumber()
     return createUniqueId(
-        function() return 'US0' .. math.random(1, 9) .. 'QBCore' .. math.random(1111, 9999) .. math.random(1111, 9999) .. math.random(11, 99) end,
+        function() return 'US0' .. math.random(1, 9) .. 'Vanta' .. math.random(1111, 9999) .. math.random(1111, 9999) .. math.random(11, 99) end,
         'SELECT EXISTS(SELECT 1 FROM players WHERE JSON_UNQUOTE(JSON_EXTRACT(charinfo, "$.account")) = ?) AS uniqueCheck'
     )
 end
 
-function QBCore.Functions.CreatePhoneNumber()
+function VantaCore.Functions.CreatePhoneNumber()
     return createUniqueId(
         function() return math.random(100, 999) .. math.random(1000000, 9999999) end,
         'SELECT EXISTS(SELECT 1 FROM players WHERE JSON_UNQUOTE(JSON_EXTRACT(charinfo, "$.phone")) = ?) AS uniqueCheck'
     )
 end
 
-function QBCore.Player.CreateFingerId()
+function VantaCore.Player.CreateFingerId()
     return createUniqueId(
-        function() return tostring(QBCore.Shared.RandomStr(2) .. QBCore.Shared.RandomInt(3) .. QBCore.Shared.RandomStr(1) .. QBCore.Shared.RandomInt(2) .. QBCore.Shared.RandomStr(3) .. QBCore.Shared.RandomInt(4)) end,
+        function() return tostring(VantaCore.Shared.RandomStr(2) .. VantaCore.Shared.RandomInt(3) .. VantaCore.Shared.RandomStr(1) .. VantaCore.Shared.RandomInt(2) .. VantaCore.Shared.RandomStr(3) .. VantaCore.Shared.RandomInt(4)) end,
         'SELECT EXISTS(SELECT 1 FROM players WHERE JSON_UNQUOTE(JSON_EXTRACT(metadata, "$.fingerprint")) = ?) AS uniqueCheck'
     )
 end
 
-function QBCore.Player.CreateWalletId()
+function VantaCore.Player.CreateWalletId()
     return createUniqueId(
-        function() return 'QB-' .. math.random(11111111, 99999999) end,
+        function() return 'VT-' .. math.random(11111111, 99999999) end,
         'SELECT EXISTS(SELECT 1 FROM players WHERE JSON_UNQUOTE(JSON_EXTRACT(metadata, "$.walletid")) = ?) AS uniqueCheck'
     )
 end
 
-function QBCore.Player.CreateSerialNumber()
+function VantaCore.Player.CreateSerialNumber()
     return createUniqueId(
         function() return math.random(11111111, 99999999) end,
         'SELECT EXISTS(SELECT 1 FROM players WHERE JSON_UNQUOTE(JSON_EXTRACT(metadata, "$.phonedata.SerialNumber")) = ?) AS uniqueCheck'
@@ -673,31 +673,31 @@ local function buildInterface(internalPlayer)
 end
 
 exports('GetPlayer', function(source)
-    return buildInterface(QBCore.Players[tonumber(source)])
+    return buildInterface(VantaCore.Players[tonumber(source)])
 end)
 
 exports('GetPlayerByCitizenId', function(citizenid)
-    return buildInterface(QBCore.PlayersByCitizenId[citizenid])
+    return buildInterface(VantaCore.PlayersByCitizenId[citizenid])
 end)
 
 exports('GetOfflinePlayerByCitizenId', function(citizenid)
-    return buildInterface(QBCore.Player.GetOfflinePlayer(citizenid))
+    return buildInterface(VantaCore.Player.GetOfflinePlayer(citizenid))
 end)
 
 exports('GetPlayerByLicense', function(license)
-    return buildInterface(QBCore.Player.GetPlayerByLicense(license))
+    return buildInterface(VantaCore.Player.GetPlayerByLicense(license))
 end)
 
 exports('GetOfflinePlayerByLicense', function(license)
-    return buildInterface(QBCore.Player.GetOfflinePlayerByLicense(license))
+    return buildInterface(VantaCore.Player.GetOfflinePlayerByLicense(license))
 end)
 
 exports('AddPlayerMethod', function(ids, methodName, handler)
-    QBCore.Functions.AddPlayerMethod(ids, methodName, handler)
+    VantaCore.Functions.AddPlayerMethod(ids, methodName, handler)
 end)
 
 exports('AddPlayerField', function(ids, fieldName, data)
-    QBCore.Functions.AddPlayerField(ids, fieldName, data)
+    VantaCore.Functions.AddPlayerField(ids, fieldName, data)
 end)
 
 PaycheckInterval()

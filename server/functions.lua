@@ -1,16 +1,16 @@
-QBCore.Functions = {}
-QBCore.Player_Buckets = {}
-QBCore.Entity_Buckets = {}
-QBCore.UsableItems = {}
+VantaCore.Functions = {}
+VantaCore.Player_Buckets = {}
+VantaCore.Entity_Buckets = {}
+VantaCore.UsableItems = {}
 
 -- Getters
 -- Get your player first and then trigger a function on them
--- ex: local player = QBCore.Functions.GetPlayer(source)
+-- ex: local player = VantaCore.Functions.GetPlayer(source)
 -- ex: local example = player.Functions.functionname(parameter)
 ---Gets the coordinates of an entity
 ---@param entity number
 ---@return vector4
-function QBCore.Functions.GetCoords(entity)
+function VantaCore.Functions.GetCoords(entity)
     local coords = GetEntityCoords(entity, false)
     local heading = GetEntityHeading(entity)
     return vector4(coords.x, coords.y, coords.z, heading)
@@ -20,7 +20,7 @@ end
 ---@param source any
 ---@param idtype string
 ---@return string?
-function QBCore.Functions.GetIdentifier(source, idtype)
+function VantaCore.Functions.GetIdentifier(source, idtype)
     if GetConvarInt('sv_fxdkMode', 0) == 1 then return 'license:fxdk' end
     return GetPlayerIdentifierByType(source, idtype or 'license')
 end
@@ -28,8 +28,8 @@ end
 ---Gets a players server id (source). Returns 0 if no player is found.
 ---@param identifier string
 ---@return number
-function QBCore.Functions.GetSource(identifier)
-    for src, _ in pairs(QBCore.Players) do
+function VantaCore.Functions.GetSource(identifier)
+    for src, _ in pairs(VantaCore.Players) do
         local idens = GetPlayerIdentifiers(src)
         for _, id in pairs(idens) do
             if identifier == id then
@@ -43,40 +43,40 @@ end
 ---Get player with given server id (source)
 ---@param source any
 ---@return table
-function QBCore.Functions.GetPlayer(source)
+function VantaCore.Functions.GetPlayer(source)
     if tonumber(source) ~= nil then -- If a number is a string ("1"), this will still correctly identify the index to use.
-        return QBCore.Players[tonumber(source)]
+        return VantaCore.Players[tonumber(source)]
     else
-        return QBCore.Players[QBCore.Functions.GetSource(source)]
+        return VantaCore.Players[VantaCore.Functions.GetSource(source)]
     end
 end
 
 ---Get player by citizen id
 ---@param citizenid string
 ---@return table?
-function QBCore.Functions.GetPlayerByCitizenId(citizenid)
-    return QBCore.PlayersByCitizenId[citizenid]
+function VantaCore.Functions.GetPlayerByCitizenId(citizenid)
+    return VantaCore.PlayersByCitizenId[citizenid]
 end
 
 ---Get offline player by citizen id
 ---@param citizenid string
 ---@return table?
-function QBCore.Functions.GetOfflinePlayerByCitizenId(citizenid)
-    return QBCore.Player.GetOfflinePlayer(citizenid)
+function VantaCore.Functions.GetOfflinePlayerByCitizenId(citizenid)
+    return VantaCore.Player.GetOfflinePlayer(citizenid)
 end
 
 ---Get player by license
 ---@param license string
 ---@return table?
-function QBCore.Functions.GetPlayerByLicense(license)
-    return QBCore.Player.GetPlayerByLicense(license)
+function VantaCore.Functions.GetPlayerByLicense(license)
+    return VantaCore.Player.GetPlayerByLicense(license)
 end
 
 ---Get player by phone number
 ---@param number number
 ---@return table?
-function QBCore.Functions.GetPlayerByPhone(number)
-    for _, Player in pairs(QBCore.Players) do
+function VantaCore.Functions.GetPlayerByPhone(number)
+    for _, Player in pairs(VantaCore.Players) do
         if Player.PlayerData.charinfo.phone == number then
             return Player
         end
@@ -87,8 +87,8 @@ end
 ---Get player by account id
 ---@param account string
 ---@return table?
-function QBCore.Functions.GetPlayerByAccount(account)
-    for _, Player in pairs(QBCore.Players) do
+function VantaCore.Functions.GetPlayerByAccount(account)
+    for _, Player in pairs(VantaCore.Players) do
         if Player.PlayerData.charinfo.account == account then
             return Player
         end
@@ -100,8 +100,8 @@ end
 ---@param property string
 ---@param value string
 ---@return table?
-function QBCore.Functions.GetPlayerByCharInfo(property, value)
-    for _, Player in pairs(QBCore.Players) do
+function VantaCore.Functions.GetPlayerByCharInfo(property, value)
+    for _, Player in pairs(VantaCore.Players) do
         local charinfo = Player.PlayerData.charinfo
         if charinfo[property] ~= nil and charinfo[property] == value then
             return Player
@@ -112,28 +112,28 @@ end
 
 ---Get all players. Returns the server ids of all players.
 ---@return table
-function QBCore.Functions.GetPlayers()
+function VantaCore.Functions.GetPlayers()
     local sources = {}
-    for k in pairs(QBCore.Players) do
+    for k in pairs(VantaCore.Players) do
         sources[#sources + 1] = k
     end
     return sources
 end
 
----Will return an array of QB Player class instances
+---Will return an array of Vanta Player class instances
 ---unlike the GetPlayers() wrapper which only returns IDs
 ---@return table
-function QBCore.Functions.GetQBPlayers()
-    return QBCore.Players
+function VantaCore.Functions.GetQBPlayers()
+    return VantaCore.Players
 end
 
 --- Gets a list of all online players of a specified job or job type and the number
 --- @param job string
 --- @param checkOnDuty boolean If true, only players on duty will be returned
-function QBCore.Functions.GetPlayersByJob(job, checkOnDuty)
+function VantaCore.Functions.GetPlayersByJob(job, checkOnDuty)
     local players = {}
     local count = 0
-    for src, Player in pairs(QBCore.Players) do
+    for src, Player in pairs(VantaCore.Players) do
         local playerData = Player.PlayerData
         if playerData.job.name == job or playerData.job.type == job then
             if checkOnDuty then
@@ -153,16 +153,16 @@ end
 ---Gets a list of all on duty players of a specified job and the number
 ---@param job string
 ---@return table, number
-function QBCore.Functions.GetPlayersOnDuty(job)
-    local players, count = QBCore.Functions.GetPlayersByJob(job, true)
+function VantaCore.Functions.GetPlayersOnDuty(job)
+    local players, count = VantaCore.Functions.GetPlayersByJob(job, true)
     return players, count
 end
 
 ---Returns only the amount of players on duty for the specified job
 ---@param job string
 ---@return number
-function QBCore.Functions.GetDutyCount(job)
-    local _, count = QBCore.Functions.GetPlayersByJob(job, true)
+function VantaCore.Functions.GetDutyCount(job)
+    local _, count = VantaCore.Functions.GetPlayersByJob(job, true)
     return count
 end
 
@@ -170,7 +170,7 @@ end
 --- @param coords vector The coordinates to calculate the distance from. Can be a table with x, y, z fields or a vector3. If not provided, the source player's Ped's coordinates are used.
 --- @return string closestPlayer - The Player that is closest to the source player (or the provided coordinates). Returns -1 if no Players are found.
 --- @return number closestDistance - The distance to the closest Player. Returns -1 if no Players are found.
-function QBCore.Functions.GetClosestPlayer(source, coords)
+function VantaCore.Functions.GetClosestPlayer(source, coords)
     local ped = GetPlayerPed(source)
     local players = GetPlayers()
     local closestDistance, closestPlayer = -1, -1
@@ -195,7 +195,7 @@ end
 --- @param coords vector The coordinates to calculate the distance from. Can be a table with x, y, z fields or a vector3. If not provided, the source player's Ped's coordinates are used.
 --- @return number closestObject - The Object that is closest to the source player (or the provided coordinates). Returns -1 if no Objects are found.
 --- @return number closestDistance - The distance to the closest Object. Returns -1 if no Objects are found.
-function QBCore.Functions.GetClosestObject(source, coords)
+function VantaCore.Functions.GetClosestObject(source, coords)
     local ped = GetPlayerPed(source)
     local objects = GetAllObjects()
     local closestDistance, closestObject = -1, -1
@@ -216,7 +216,7 @@ end
 --- @param coords vector The coordinates to calculate the distance from. Can be a table with x, y, z fields or a vector3. If not provided, the source player's Ped's coordinates are used.
 --- @return number closestVehicle - The Vehicle that is closest to the source player (or the provided coordinates). Returns -1 if no Vehicles are found.
 --- @return number closestDistance - The distance to the closest Vehicle. Returns -1 if no Vehicles are found.
-function QBCore.Functions.GetClosestVehicle(source, coords)
+function VantaCore.Functions.GetClosestVehicle(source, coords)
     local ped = GetPlayerPed(source)
     local vehicles = GetAllVehicles()
     local closestDistance, closestVehicle = -1, -1
@@ -237,7 +237,7 @@ end
 --- @param coords vector The coordinates to calculate the distance from. Can be a table with x, y, z fields or a vector3. If not provided, the source player's Ped's coordinates are used.
 --- @return number closestPed - The Ped that is closest to the source player (or the provided coordinates). Returns -1 if no Peds are found.
 --- @return number closestDistance - The distance to the closest Ped. Returns -1 if no Peds are found.
-function QBCore.Functions.GetClosestPed(source, coords)
+function VantaCore.Functions.GetClosestPed(source, coords)
     local ped = GetPlayerPed(source)
     local peds = GetAllPeds()
     local closestDistance, closestPed = -1, -1
@@ -260,20 +260,20 @@ end
 
 ---Returns the objects related to buckets, first returned value is the player buckets, second one is entity buckets
 ---@return table, table
-function QBCore.Functions.GetBucketObjects()
-    return QBCore.Player_Buckets, QBCore.Entity_Buckets
+function VantaCore.Functions.GetBucketObjects()
+    return VantaCore.Player_Buckets, VantaCore.Entity_Buckets
 end
 
 ---Will set the provided player id / source into the provided bucket id
 ---@param source any
 ---@param bucket any
 ---@return boolean
-function QBCore.Functions.SetPlayerBucket(source, bucket)
+function VantaCore.Functions.SetPlayerBucket(source, bucket)
     if source and bucket then
-        local plicense = QBCore.Functions.GetIdentifier(source, 'license')
+        local plicense = VantaCore.Functions.GetIdentifier(source, 'license')
         Player(source).state:set('instance', bucket, true)
         SetPlayerRoutingBucket(source, bucket)
-        QBCore.Player_Buckets[plicense] = { id = source, bucket = bucket }
+        VantaCore.Player_Buckets[plicense] = { id = source, bucket = bucket }
         return true
     else
         return false
@@ -284,10 +284,10 @@ end
 ---@param entity number
 ---@param bucket number
 ---@return boolean
-function QBCore.Functions.SetEntityBucket(entity, bucket)
+function VantaCore.Functions.SetEntityBucket(entity, bucket)
     if entity and bucket then
         SetEntityRoutingBucket(entity, bucket)
-        QBCore.Entity_Buckets[entity] = { id = entity, bucket = bucket }
+        VantaCore.Entity_Buckets[entity] = { id = entity, bucket = bucket }
         return true
     else
         return false
@@ -297,9 +297,9 @@ end
 ---Will return an array of all the player ids inside the current bucket
 ---@param bucket number
 ---@return table|boolean
-function QBCore.Functions.GetPlayersInBucket(bucket)
+function VantaCore.Functions.GetPlayersInBucket(bucket)
     local curr_bucket_pool = {}
-    for _, v in pairs(QBCore.Player_Buckets) do
+    for _, v in pairs(VantaCore.Player_Buckets) do
         if v.bucket == bucket then
             curr_bucket_pool[#curr_bucket_pool + 1] = v.id
         end
@@ -311,9 +311,9 @@ end
 ---(not for player entities, use GetPlayersInBucket for that)
 ---@param bucket number
 ---@return table|boolean
-function QBCore.Functions.GetEntitiesInBucket(bucket)
+function VantaCore.Functions.GetEntitiesInBucket(bucket)
     local curr_bucket_pool = {}
-    for _, v in pairs(QBCore.Entity_Buckets) do
+    for _, v in pairs(VantaCore.Entity_Buckets) do
         if v.bucket == bucket then
             curr_bucket_pool[#curr_bucket_pool + 1] = v.id
         end
@@ -328,7 +328,7 @@ end
 ---@param coords vector
 ---@param warp boolean
 ---@return number
-function QBCore.Functions.SpawnVehicle(source, model, coords, warp)
+function VantaCore.Functions.SpawnVehicle(source, model, coords, warp)
     local ped = GetPlayerPed(source)
     model = type(model) == 'string' and joaat(model) or model
     if not coords then coords = GetEntityCoords(ped) end
@@ -364,7 +364,7 @@ end
 ---@param coords vector
 ---@param warp boolean
 ---@return number
-function QBCore.Functions.CreateAutomobile(source, model, coords, warp)
+function VantaCore.Functions.CreateAutomobile(source, model, coords, warp)
     model = type(model) == 'string' and joaat(model) or model
     if not coords then coords = GetEntityCoords(GetPlayerPed(source)) end
     local heading = coords.w and coords.w or 0.0
@@ -390,7 +390,7 @@ end
 ---@param coords vector
 ---@param warp boolean
 ---@return number
-function QBCore.Functions.CreateVehicle(source, model, vehtype, coords, warp)
+function VantaCore.Functions.CreateVehicle(source, model, vehtype, coords, warp)
     model = type(model) == 'string' and joaat(model) or model
     vehtype = type(vehtype) == 'string' and tostring(vehtype) or vehtype
     if not coords then coords = GetEntityCoords(GetPlayerPed(source)) end
@@ -406,42 +406,42 @@ function QBCore.Functions.CreateVehicle(source, model, vehtype, coords, warp)
 end
 
 function PaycheckInterval()
-    if not next(QBCore.Players) then
-        SetTimeout(QBCore.Config.Money.PayCheckTimeOut * (60 * 1000), PaycheckInterval) -- Prevent paychecks from stopping forever once 0 players
+    if not next(VantaCore.Players) then
+        SetTimeout(VantaCore.Config.Money.PayCheckTimeOut * (60 * 1000), PaycheckInterval) -- Prevent paychecks from stopping forever once 0 players
         return
     end
     CreateThread(function()
-        for _, Player in pairs(QBCore.Players) do
+        for _, Player in pairs(VantaCore.Players) do
             if Player then
-                local jobData = QBCore.Shared.Jobs[Player.PlayerData.job.name]
+                local jobData = VantaCore.Shared.Jobs[Player.PlayerData.job.name]
                 local gradeData = jobData and jobData['grades'][tostring(Player.PlayerData.job.grade.level)]
                 local payment = gradeData and gradeData.payment
                 if not payment then payment = Player.PlayerData.job.payment end
-                if Player.PlayerData.job and payment > 0 and (QBCore.Shared.Jobs[Player.PlayerData.job.name].offDutyPay or Player.PlayerData.job.onduty) then
-                    if QBCore.Config.Money.PayCheckSociety then
-                        local account = exports['qb-banking']:GetAccountBalance(Player.PlayerData.job.name)
+                if Player.PlayerData.job and payment > 0 and (VantaCore.Shared.Jobs[Player.PlayerData.job.name].offDutyPay or Player.PlayerData.job.onduty) then
+                    if VantaCore.Config.Money.PayCheckSociety then
+                        local account = exports[VantaCore.Config.Integrations.Banking]:GetAccountBalance(Player.PlayerData.job.name)
                         if account ~= 0 then
                             if account < payment then
-                                TriggerClientEvent('QBCore:Notify', Player.PlayerData.source, Lang:t('error.company_too_poor'), 'error')
+                                TriggerClientEvent('Vanta:Notify', Player.PlayerData.source, Lang:t('error.company_too_poor'), 'error')
                             else
                                 Player.Functions.AddMoney('bank', payment, 'paycheck')
-                                exports['qb-banking']:RemoveMoney(Player.PlayerData.job.name, payment, 'Employee Paycheck')
-                                TriggerClientEvent('QBCore:Notify', Player.PlayerData.source, Lang:t('info.received_paycheck', { value = payment }))
+                                exports[VantaCore.Config.Integrations.Banking]:RemoveMoney(Player.PlayerData.job.name, payment, 'Employee Paycheck')
+                                TriggerClientEvent('Vanta:Notify', Player.PlayerData.source, Lang:t('info.received_paycheck', { value = payment }))
                             end
                         else
                             Player.Functions.AddMoney('bank', payment, 'paycheck')
-                            TriggerClientEvent('QBCore:Notify', Player.PlayerData.source, Lang:t('info.received_paycheck', { value = payment }))
+                            TriggerClientEvent('Vanta:Notify', Player.PlayerData.source, Lang:t('info.received_paycheck', { value = payment }))
                         end
                     else
                         Player.Functions.AddMoney('bank', payment, 'paycheck')
-                        TriggerClientEvent('QBCore:Notify', Player.PlayerData.source, Lang:t('info.received_paycheck', { value = payment }))
+                        TriggerClientEvent('Vanta:Notify', Player.PlayerData.source, Lang:t('info.received_paycheck', { value = payment }))
                     end
                 end
                 Wait(50)
             end
         end
     end)
-    SetTimeout(QBCore.Config.Money.PayCheckTimeOut * (60 * 1000), PaycheckInterval)
+    SetTimeout(VantaCore.Config.Money.PayCheckTimeOut * (60 * 1000), PaycheckInterval)
 end
 
 -- Callback Functions --
@@ -451,27 +451,27 @@ end
 ---@param source any
 ---@param cb function
 ---@param ... any
-function QBCore.Functions.TriggerClientCallback(name, source, ...)
+function VantaCore.Functions.TriggerClientCallback(name, source, ...)
     if not source then return end
     local cb = nil
     local args = { ... }
 
-    if QBCore.Shared.IsFunction(args[1]) then
+    if VantaCore.Shared.IsFunction(args[1]) then
         cb = args[1]
         table.remove(args, 1)
     end
 
-    QBCore.ClientCallbacks[name .. source] = {
+    VantaCore.ClientCallbacks[name .. source] = {
         callback = cb,
         promise = promise.new()
     }
 
-    TriggerClientEvent('QBCore:Client:TriggerClientCallback', source, name, table.unpack(args))
+    TriggerClientEvent('Vanta:Client:TriggerClientCallback', source, name, table.unpack(args))
 
     if cb == nil then
-        Citizen.Await(QBCore.ClientCallbacks[name .. source].promise)
-        local value = QBCore.ClientCallbacks[name .. source].promise.value
-        QBCore.ClientCallbacks[name .. source] = nil
+        Citizen.Await(VantaCore.ClientCallbacks[name .. source].promise)
+        local value = VantaCore.ClientCallbacks[name .. source].promise.value
+        VantaCore.ClientCallbacks[name .. source] = nil
         return value
     end
 end
@@ -479,8 +479,8 @@ end
 ---Create Server Callback
 ---@param name string
 ---@param cb function
-function QBCore.Functions.CreateCallback(name, cb)
-    QBCore.ServerCallbacks[name] = cb
+function VantaCore.Functions.CreateCallback(name, cb)
+    VantaCore.ServerCallbacks[name] = cb
 end
 
 -- Items
@@ -488,7 +488,7 @@ end
 ---Create a usable item
 ---@param item string
 ---@param data function
-function QBCore.Functions.CreateUseableItem(item, data)
+function VantaCore.Functions.CreateUseableItem(item, data)
     local rawFunc = nil
 
     if type(data) == 'table' then
@@ -504,7 +504,7 @@ function QBCore.Functions.CreateUseableItem(item, data)
     end
 
     if rawFunc then
-        QBCore.UsableItems[item] = {
+        VantaCore.UsableItems[item] = {
             func = rawFunc,
             resource = GetInvokingResource()
         }
@@ -514,16 +514,16 @@ end
 ---Checks if the given item is usable
 ---@param item string
 ---@return any
-function QBCore.Functions.CanUseItem(item)
-    return QBCore.UsableItems[item]
+function VantaCore.Functions.CanUseItem(item)
+    return VantaCore.UsableItems[item]
 end
 
 ---Use item
 ---@param source any
 ---@param item string
-function QBCore.Functions.UseItem(source, item)
-    if GetResourceState('qb-inventory') == 'missing' then return end
-    exports['qb-inventory']:UseItem(source, item)
+function VantaCore.Functions.UseItem(source, item)
+    if GetResourceState(VantaCore.Config.Integrations.Inventory) == 'missing' then return end
+    exports[VantaCore.Config.Integrations.Inventory]:UseItem(source, item)
 end
 
 ---Kick Player
@@ -531,8 +531,8 @@ end
 ---@param reason string
 ---@param setKickReason boolean
 ---@param deferrals boolean
-function QBCore.Functions.Kick(source, reason, setKickReason, deferrals)
-    reason = '\n' .. reason .. '\n🔸 Check our Discord for further information: ' .. QBCore.Config.Server.Discord
+function VantaCore.Functions.Kick(source, reason, setKickReason, deferrals)
+    reason = '\n' .. reason .. '\n🔸 Check our Discord for further information: ' .. VantaCore.Config.Server.Discord
     if setKickReason then
         setKickReason(reason)
     end
@@ -564,9 +564,9 @@ end
 ---Check if player is whitelisted, kept like this for backwards compatibility or future plans
 ---@param source any
 ---@return boolean
-function QBCore.Functions.IsWhitelisted(source)
-    if not QBCore.Config.Server.Whitelist then return true end
-    if QBCore.Functions.HasPermission(source, QBCore.Config.Server.WhitelistPermission) then return true end
+function VantaCore.Functions.IsWhitelisted(source)
+    if not VantaCore.Config.Server.Whitelist then return true end
+    if VantaCore.Functions.HasPermission(source, VantaCore.Config.Server.WhitelistPermission) then return true end
     return false
 end
 
@@ -575,27 +575,27 @@ end
 ---Add permission for player
 ---@param source any
 ---@param permission string
-function QBCore.Functions.AddPermission(source, permission)
+function VantaCore.Functions.AddPermission(source, permission)
     if not IsPlayerAceAllowed(source, permission) then
-        ExecuteCommand(('add_principal player.%s qbcore.%s'):format(source, permission))
-        QBCore.Commands.Refresh(source)
+        ExecuteCommand(('add_principal player.%s vanta.%s'):format(source, permission))
+        VantaCore.Commands.Refresh(source)
     end
 end
 
 ---Remove permission from player
 ---@param source any
 ---@param permission string
-function QBCore.Functions.RemovePermission(source, permission)
+function VantaCore.Functions.RemovePermission(source, permission)
     if permission then
         if IsPlayerAceAllowed(source, permission) then
-            ExecuteCommand(('remove_principal player.%s qbcore.%s'):format(source, permission))
-            QBCore.Commands.Refresh(source)
+            ExecuteCommand(('remove_principal player.%s vanta.%s'):format(source, permission))
+            VantaCore.Commands.Refresh(source)
         end
     else
-        for _, v in pairs(QBCore.Config.Server.Permissions) do
+        for _, v in pairs(VantaCore.Config.Server.Permissions) do
             if IsPlayerAceAllowed(source, v) then
-                ExecuteCommand(('remove_principal player.%s qbcore.%s'):format(source, v))
-                QBCore.Commands.Refresh(source)
+                ExecuteCommand(('remove_principal player.%s vanta.%s'):format(source, v))
+                VantaCore.Commands.Refresh(source)
             end
         end
     end
@@ -607,7 +607,7 @@ end
 ---@param source any
 ---@param permission string
 ---@return boolean
-function QBCore.Functions.HasPermission(source, permission)
+function VantaCore.Functions.HasPermission(source, permission)
     if type(permission) == 'string' then
         if IsPlayerAceAllowed(source, permission) then return true end
     elseif type(permission) == 'table' then
@@ -622,10 +622,10 @@ end
 ---Get the players permissions
 ---@param source any
 ---@return table
-function QBCore.Functions.GetPermission(source)
+function VantaCore.Functions.GetPermission(source)
     local src = source
     local perms = {}
-    for _, v in pairs(QBCore.Config.Server.Permissions) do
+    for _, v in pairs(VantaCore.Config.Server.Permissions) do
         if IsPlayerAceAllowed(src, v) then
             perms[v] = true
         end
@@ -636,19 +636,19 @@ end
 ---Get admin messages opt-in state for player
 ---@param source any
 ---@return boolean
-function QBCore.Functions.IsOptin(source)
-    local license = QBCore.Functions.GetIdentifier(source, 'license')
-    if not license or not QBCore.Functions.HasPermission(source, 'admin') then return false end
-    local Player = QBCore.Functions.GetPlayer(source)
+function VantaCore.Functions.IsOptin(source)
+    local license = VantaCore.Functions.GetIdentifier(source, 'license')
+    if not license or not VantaCore.Functions.HasPermission(source, 'admin') then return false end
+    local Player = VantaCore.Functions.GetPlayer(source)
     return Player.PlayerData.optin
 end
 
 ---Toggle opt-in to admin messages
 ---@param source any
-function QBCore.Functions.ToggleOptin(source)
-    local license = QBCore.Functions.GetIdentifier(source, 'license')
-    if not license or not QBCore.Functions.HasPermission(source, 'admin') then return end
-    local Player = QBCore.Functions.GetPlayer(source)
+function VantaCore.Functions.ToggleOptin(source)
+    local license = VantaCore.Functions.GetIdentifier(source, 'license')
+    if not license or not VantaCore.Functions.HasPermission(source, 'admin') then return end
+    local Player = VantaCore.Functions.GetPlayer(source)
     Player.PlayerData.optin = not Player.PlayerData.optin
     Player.Functions.SetPlayerData('optin', Player.PlayerData.optin)
 end
@@ -656,8 +656,8 @@ end
 ---Check if player is banned
 ---@param source any
 ---@return boolean, string?
-function QBCore.Functions.IsPlayerBanned(source)
-    local plicense = QBCore.Functions.GetIdentifier(source, 'license')
+function VantaCore.Functions.IsPlayerBanned(source)
+    local plicense = VantaCore.Functions.GetIdentifier(source, 'license')
     local result = MySQL.single.await('SELECT id, reason, expire FROM bans WHERE license = ?', { plicense })
     if not result then return false end
     if os.time() < result.expire then
@@ -671,7 +671,7 @@ end
 
 -- Retrieves information about the database connection.
 --- @return table; A table containing the database information.
-function QBCore.Functions.GetDatabaseInfo()
+function VantaCore.Functions.GetDatabaseInfo()
     local details = {
         exists = false,
         database = '',
@@ -702,10 +702,10 @@ end
 ---Check for duplicate license
 ---@param license any
 ---@return boolean
-function QBCore.Functions.IsLicenseInUse(license)
+function VantaCore.Functions.IsLicenseInUse(license)
     local players = GetPlayers()
     for _, player in pairs(players) do
-        local playerLicense = QBCore.Functions.GetIdentifier(player, 'license')
+        local playerLicense = VantaCore.Functions.GetIdentifier(player, 'license')
         if playerLicense == license then return true end
     end
     return false
@@ -718,9 +718,9 @@ end
 ---@param items table|string
 ---@param amount number
 ---@return boolean
-function QBCore.Functions.HasItem(source, items, amount)
-    if GetResourceState('qb-inventory') == 'missing' then return end
-    return exports['qb-inventory']:HasItem(source, items, amount)
+function VantaCore.Functions.HasItem(source, items, amount)
+    if GetResourceState(VantaCore.Config.Integrations.Inventory) == 'missing' then return end
+    return exports[VantaCore.Config.Integrations.Inventory]:HasItem(source, items, amount)
 end
 
 ---Notify
@@ -728,11 +728,11 @@ end
 ---@param text string
 ---@param type string
 ---@param length number
-function QBCore.Functions.Notify(source, text, type, length)
-    TriggerClientEvent('QBCore:Notify', source, text, type, length)
+function VantaCore.Functions.Notify(source, text, type, length)
+    TriggerClientEvent('Vanta:Notify', source, text, type, length)
 end
 
-for functionName, func in pairs(QBCore.Functions) do
+for functionName, func in pairs(VantaCore.Functions) do
     if type(func) == 'function' then
         exports(functionName, func)
     end

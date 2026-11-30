@@ -1,33 +1,33 @@
--- Add or change (a) method(s) in the QBCore.Functions table
+-- Add or change (a) method(s) in the VantaCore.Functions table
 local function SetMethod(methodName, handler)
     if type(methodName) ~= 'string' then
         return false, 'invalid_method_name'
     end
-    if QBCore.Functions[methodName] ~= nil then
+    if VantaCore.Functions[methodName] ~= nil then
         return false, 'method_exists'
     end
-    QBCore.Functions[methodName] = handler
-    TriggerEvent('QBCore:Server:UpdateObject')
+    VantaCore.Functions[methodName] = handler
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
 
-QBCore.Functions.SetMethod = SetMethod
+VantaCore.Functions.SetMethod = SetMethod
 exports('SetMethod', SetMethod)
 
--- Add or change (a) field(s) in the QBCore table
+-- Add or change (a) field(s) in the VantaCore table
 local function SetField(fieldName, data)
     if type(fieldName) ~= 'string' then
         return false, 'invalid_field_name'
     end
-    if QBCore[fieldName] ~= nil then
+    if VantaCore[fieldName] ~= nil then
         return false, 'field_exists'
     end
-    QBCore[fieldName] = data
-    TriggerEvent('QBCore:Server:UpdateObject')
+    VantaCore[fieldName] = data
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
 
-QBCore.Functions.SetField = SetField
+VantaCore.Functions.SetField = SetField
 exports('SetField', SetField)
 
 -- Single add job function which should only be used if you planning on adding a single job
@@ -36,35 +36,35 @@ local function AddJob(jobName, job)
         return false, 'invalid_job_name'
     end
 
-    if QBCore.Shared.Jobs[jobName] then
+    if VantaCore.Shared.Jobs[jobName] then
         return false, 'job_exists'
     end
 
-    QBCore.Shared.Jobs[jobName] = job
+    VantaCore.Shared.Jobs[jobName] = job
 
-    TriggerClientEvent('QBCore:Client:OnSharedUpdate', -1, 'Jobs', jobName, job)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Jobs', jobName, job)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
 
-QBCore.Functions.AddJob = AddJob
+VantaCore.Functions.AddJob = AddJob
 exports('AddJob', AddJob)
 
 -- Multiple Add Jobs
 local function AddJobs(jobs)
     for key, value in pairs(jobs) do
         if type(key) ~= 'string' then return false, 'invalid_job_name', value end
-        if QBCore.Shared.Jobs[key] then return false, 'job_exists', value end
+        if VantaCore.Shared.Jobs[key] then return false, 'job_exists', value end
     end
     for key, value in pairs(jobs) do
-        QBCore.Shared.Jobs[key] = value
+        VantaCore.Shared.Jobs[key] = value
     end
-    TriggerClientEvent('QBCore:Client:OnSharedUpdateMultiple', -1, 'Jobs', jobs)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    TriggerClientEvent('Vanta:Client:OnSharedUpdateMultiple', -1, 'Jobs', jobs)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success', nil
 end
 
-QBCore.Functions.AddJobs = AddJobs
+VantaCore.Functions.AddJobs = AddJobs
 exports('AddJobs', AddJobs)
 
 -- Single Remove Job
@@ -73,18 +73,18 @@ local function RemoveJob(jobName)
         return false, 'invalid_job_name'
     end
 
-    if not QBCore.Shared.Jobs[jobName] then
+    if not VantaCore.Shared.Jobs[jobName] then
         return false, 'job_not_exists'
     end
 
-    QBCore.Shared.Jobs[jobName] = nil
+    VantaCore.Shared.Jobs[jobName] = nil
 
-    TriggerClientEvent('QBCore:Client:OnSharedUpdate', -1, 'Jobs', jobName, nil)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Jobs', jobName, nil)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
 
-QBCore.Functions.RemoveJob = RemoveJob
+VantaCore.Functions.RemoveJob = RemoveJob
 exports('RemoveJob', RemoveJob)
 
 -- Single Update Job
@@ -93,18 +93,18 @@ local function UpdateJob(jobName, job)
         return false, 'invalid_job_name'
     end
 
-    if not QBCore.Shared.Jobs[jobName] then
+    if not VantaCore.Shared.Jobs[jobName] then
         return false, 'job_not_exists'
     end
 
-    QBCore.Shared.Jobs[jobName] = job
+    VantaCore.Shared.Jobs[jobName] = job
 
-    TriggerClientEvent('QBCore:Client:OnSharedUpdate', -1, 'Jobs', jobName, job)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Jobs', jobName, job)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
 
-QBCore.Functions.UpdateJob = UpdateJob
+VantaCore.Functions.UpdateJob = UpdateJob
 exports('UpdateJob', UpdateJob)
 
 -- Single add item
@@ -113,18 +113,18 @@ local function AddItem(itemName, item)
         return false, 'invalid_item_name'
     end
 
-    if QBCore.Shared.Items[itemName] then
+    if VantaCore.Shared.Items[itemName] then
         return false, 'item_exists'
     end
 
-    QBCore.Shared.Items[itemName] = item
+    VantaCore.Shared.Items[itemName] = item
 
-    TriggerClientEvent('QBCore:Client:OnSharedUpdate', -1, 'Items', itemName, item)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Items', itemName, item)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
 
-QBCore.Functions.AddItem = AddItem
+VantaCore.Functions.AddItem = AddItem
 exports('AddItem', AddItem)
 
 -- Single update item
@@ -132,33 +132,33 @@ local function UpdateItem(itemName, item)
     if type(itemName) ~= 'string' then
         return false, 'invalid_item_name'
     end
-    if not QBCore.Shared.Items[itemName] then
+    if not VantaCore.Shared.Items[itemName] then
         return false, 'item_not_exists'
     end
-    QBCore.Shared.Items[itemName] = item
-    TriggerClientEvent('QBCore:Client:OnSharedUpdate', -1, 'Items', itemName, item)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    VantaCore.Shared.Items[itemName] = item
+    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Items', itemName, item)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
 
-QBCore.Functions.UpdateItem = UpdateItem
+VantaCore.Functions.UpdateItem = UpdateItem
 exports('UpdateItem', UpdateItem)
 
 -- Multiple Add Items
 local function AddItems(items)
     for key, value in pairs(items) do
         if type(key) ~= 'string' then return false, 'invalid_item_name', value end
-        if QBCore.Shared.Items[key] then return false, 'item_exists', value end
+        if VantaCore.Shared.Items[key] then return false, 'item_exists', value end
     end
     for key, value in pairs(items) do
-        QBCore.Shared.Items[key] = value
+        VantaCore.Shared.Items[key] = value
     end
-    TriggerClientEvent('QBCore:Client:OnSharedUpdateMultiple', -1, 'Items', items)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    TriggerClientEvent('Vanta:Client:OnSharedUpdateMultiple', -1, 'Items', items)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success', nil
 end
 
-QBCore.Functions.AddItems = AddItems
+VantaCore.Functions.AddItems = AddItems
 exports('AddItems', AddItems)
 
 -- Single Remove Item
@@ -167,18 +167,18 @@ local function RemoveItem(itemName)
         return false, 'invalid_item_name'
     end
 
-    if not QBCore.Shared.Items[itemName] then
+    if not VantaCore.Shared.Items[itemName] then
         return false, 'item_not_exists'
     end
 
-    QBCore.Shared.Items[itemName] = nil
+    VantaCore.Shared.Items[itemName] = nil
 
-    TriggerClientEvent('QBCore:Client:OnSharedUpdate', -1, 'Items', itemName, nil)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Items', itemName, nil)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
 
-QBCore.Functions.RemoveItem = RemoveItem
+VantaCore.Functions.RemoveItem = RemoveItem
 exports('RemoveItem', RemoveItem)
 
 -- Single Add Gang
@@ -187,35 +187,35 @@ local function AddGang(gangName, gang)
         return false, 'invalid_gang_name'
     end
 
-    if QBCore.Shared.Gangs[gangName] then
+    if VantaCore.Shared.Gangs[gangName] then
         return false, 'gang_exists'
     end
 
-    QBCore.Shared.Gangs[gangName] = gang
+    VantaCore.Shared.Gangs[gangName] = gang
 
-    TriggerClientEvent('QBCore:Client:OnSharedUpdate', -1, 'Gangs', gangName, gang)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Gangs', gangName, gang)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
 
-QBCore.Functions.AddGang = AddGang
+VantaCore.Functions.AddGang = AddGang
 exports('AddGang', AddGang)
 
 -- Multiple Add Gangs
 local function AddGangs(gangs)
     for key, value in pairs(gangs) do
         if type(key) ~= 'string' then return false, 'invalid_gang_name', value end
-        if QBCore.Shared.Gangs[key] then return false, 'gang_exists', value end
+        if VantaCore.Shared.Gangs[key] then return false, 'gang_exists', value end
     end
     for key, value in pairs(gangs) do
-        QBCore.Shared.Gangs[key] = value
+        VantaCore.Shared.Gangs[key] = value
     end
-    TriggerClientEvent('QBCore:Client:OnSharedUpdateMultiple', -1, 'Gangs', gangs)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    TriggerClientEvent('Vanta:Client:OnSharedUpdateMultiple', -1, 'Gangs', gangs)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success', nil
 end
 
-QBCore.Functions.AddGangs = AddGangs
+VantaCore.Functions.AddGangs = AddGangs
 exports('AddGangs', AddGangs)
 
 -- Single Remove Gang
@@ -224,18 +224,18 @@ local function RemoveGang(gangName)
         return false, 'invalid_gang_name'
     end
 
-    if not QBCore.Shared.Gangs[gangName] then
+    if not VantaCore.Shared.Gangs[gangName] then
         return false, 'gang_not_exists'
     end
 
-    QBCore.Shared.Gangs[gangName] = nil
+    VantaCore.Shared.Gangs[gangName] = nil
 
-    TriggerClientEvent('QBCore:Client:OnSharedUpdate', -1, 'Gangs', gangName, nil)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Gangs', gangName, nil)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
 
-QBCore.Functions.RemoveGang = RemoveGang
+VantaCore.Functions.RemoveGang = RemoveGang
 exports('RemoveGang', RemoveGang)
 
 -- Single Update Gang
@@ -244,45 +244,45 @@ local function UpdateGang(gangName, gang)
         return false, 'invalid_gang_name'
     end
 
-    if not QBCore.Shared.Gangs[gangName] then
+    if not VantaCore.Shared.Gangs[gangName] then
         return false, 'gang_not_exists'
     end
 
-    QBCore.Shared.Gangs[gangName] = gang
+    VantaCore.Shared.Gangs[gangName] = gang
 
-    TriggerClientEvent('QBCore:Client:OnSharedUpdate', -1, 'Gangs', gangName, gang)
-    TriggerEvent('QBCore:Server:UpdateObject')
+    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Gangs', gangName, gang)
+    TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
 
-QBCore.Functions.UpdateGang = UpdateGang
+VantaCore.Functions.UpdateGang = UpdateGang
 exports('UpdateGang', UpdateGang)
 
 local resourceName = GetCurrentResourceName()
 local function GetCoreVersion(InvokingResource)
     local resourceVersion = GetResourceMetadata(resourceName, 'version')
     if InvokingResource and InvokingResource ~= '' then
-        print(('%s called qbcore version check: %s'):format(InvokingResource or 'Unknown Resource', resourceVersion))
+        print(('%s called Vanta Core version check: %s'):format(InvokingResource or 'Unknown Resource', resourceVersion))
     end
     return resourceVersion
 end
 
-QBCore.Functions.GetCoreVersion = GetCoreVersion
+VantaCore.Functions.GetCoreVersion = GetCoreVersion
 exports('GetCoreVersion', GetCoreVersion)
 
 local function ExploitBan(playerId, origin)
     local name = GetPlayerName(playerId)
     MySQL.insert('INSERT INTO bans (name, license, discord, ip, reason, expire, bannedby) VALUES (?, ?, ?, ?, ?, ?, ?)', {
         name,
-        QBCore.Functions.GetIdentifier(playerId, 'license'),
-        QBCore.Functions.GetIdentifier(playerId, 'discord'),
-        QBCore.Functions.GetIdentifier(playerId, 'ip'),
+        VantaCore.Functions.GetIdentifier(playerId, 'license'),
+        VantaCore.Functions.GetIdentifier(playerId, 'discord'),
+        VantaCore.Functions.GetIdentifier(playerId, 'ip'),
         origin,
         2147483647,
         'Anti Cheat'
     })
-    DropPlayer(playerId, Lang:t('info.exploit_banned', { discord = QBCore.Config.Server.Discord }))
-    TriggerEvent('qb-log:server:CreateLog', 'anticheat', 'Anti-Cheat', 'red', name .. ' has been banned for exploiting ' .. origin, true)
+    DropPlayer(playerId, Lang:t('info.exploit_banned', { discord = VantaCore.Config.Server.Discord }))
+    TriggerEvent(VantaCore.Config.Integrations.LogEvent, 'anticheat', 'Anti-Cheat', 'red', name .. ' has been banned for exploiting ' .. origin, true)
 end
 
 exports('ExploitBan', ExploitBan)

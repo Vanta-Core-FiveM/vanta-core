@@ -1,4 +1,4 @@
-QBCore.Shared.Vehicles = QBCore.Shared.Vehicles or {}
+VantaCore.Shared.Vehicles = VantaCore.Shared.Vehicles or {}
 
 local Vehicles = {
     --- Compacts (0)
@@ -764,10 +764,10 @@ local Vehicles = {
     { model = 'formula',         name = 'PR4',                           brand = 'Progen',          price = 100000,  category = 'openwheel',      type = 'automobile', shop = 'none' },
 }
 
-QBCore.Shared.VehicleHashes = QBCore.Shared.VehicleHashes or {}
+VantaCore.Shared.VehicleHashes = VantaCore.Shared.VehicleHashes or {}
 for i = 1, #Vehicles do
     local hash = joaat(Vehicles[i].model)
-    QBCore.Shared.Vehicles[Vehicles[i].model] = {
+    VantaCore.Shared.Vehicles[Vehicles[i].model] = {
         spawncode = Vehicles[i].model,
         name = Vehicles[i].name,
         brand = Vehicles[i].brand,
@@ -778,5 +778,5 @@ for i = 1, #Vehicles do
         type = Vehicles[i].type,
         shop = Vehicles[i].shop
     }
-    QBCore.Shared.VehicleHashes[hash] = QBCore.Shared.Vehicles[Vehicles[i].model]
+    VantaCore.Shared.VehicleHashes[hash] = VantaCore.Shared.Vehicles[Vehicles[i].model]
 end

@@ -1,4 +1,4 @@
-QBCore.Shared.Weapons = {
+VantaCore.Shared.Weapons = {
 	-- // WEAPONS
 	-- Melee
 	[`weapon_unarmed`]               = { name = 'weapon_unarmed', label = 'Fists', weapontype = 'Melee', ammotype = nil, damagereason = 'Melee killed / Whacked / Executed / Beat down / Murdered / Battered' },
