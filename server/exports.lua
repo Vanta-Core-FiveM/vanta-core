@@ -1,3 +1,43 @@
+-- Runtime changes to shared data (jobs, items and gangs added, changed or removed through the exports
+-- below after the resource started). Clients already load the shared files themselves, so a player who
+-- joins later only needs these changes. The old code sent every joining player the entire Shared table.
+local sharedChanges = {} -- [tableName] = { set = { [key] = value }, removed = { [key] = true } }
+
+local function recordSharedChange(tableName, key, value)
+    local changes = sharedChanges[tableName]
+    if not changes then
+        changes = { set = {}, removed = {} }
+        sharedChanges[tableName] = changes
+    end
+    changes.set[key] = value
+    changes.removed[key] = value == nil or nil
+end
+
+local function broadcastShared(tableName, key, value)
+    recordSharedChange(tableName, key, value)
+    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, tableName, key, value)
+end
+
+local function broadcastSharedMultiple(tableName, values)
+    for key, value in pairs(values) do
+        recordSharedChange(tableName, key, value)
+    end
+    TriggerClientEvent('Vanta:Client:OnSharedUpdateMultiple', -1, tableName, values)
+end
+
+-- Sent when a character loads: by then the client's scripts are running and can receive it.
+AddEventHandler('Vanta:Server:PlayerLoaded', function(player)
+    local src = player.PlayerData.source
+    for tableName, changes in pairs(sharedChanges) do
+        if next(changes.set) then
+            TriggerClientEvent('Vanta:Client:OnSharedUpdateMultiple', src, tableName, changes.set)
+        end
+        for key in pairs(changes.removed) do
+            TriggerClientEvent('Vanta:Client:OnSharedUpdate', src, tableName, key, nil)
+        end
+    end
+end)
+
 -- Add or change (a) method(s) in the VantaCore.Functions table
 local function SetMethod(methodName, handler)
     if type(methodName) ~= 'string' then
@@ -42,7 +82,7 @@ local function AddJob(jobName, job)
 
     VantaCore.Shared.Jobs[jobName] = job
 
-    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Jobs', jobName, job)
+    broadcastShared('Jobs', jobName, job)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
@@ -59,7 +99,7 @@ local function AddJobs(jobs)
     for key, value in pairs(jobs) do
         VantaCore.Shared.Jobs[key] = value
     end
-    TriggerClientEvent('Vanta:Client:OnSharedUpdateMultiple', -1, 'Jobs', jobs)
+    broadcastSharedMultiple('Jobs', jobs)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success', nil
 end
@@ -79,7 +119,7 @@ local function RemoveJob(jobName)
 
     VantaCore.Shared.Jobs[jobName] = nil
 
-    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Jobs', jobName, nil)
+    broadcastShared('Jobs', jobName, nil)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
@@ -99,7 +139,7 @@ local function UpdateJob(jobName, job)
 
     VantaCore.Shared.Jobs[jobName] = job
 
-    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Jobs', jobName, job)
+    broadcastShared('Jobs', jobName, job)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
@@ -119,7 +159,7 @@ local function AddItem(itemName, item)
 
     VantaCore.Shared.Items[itemName] = item
 
-    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Items', itemName, item)
+    broadcastShared('Items', itemName, item)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
@@ -136,7 +176,7 @@ local function UpdateItem(itemName, item)
         return false, 'item_not_exists'
     end
     VantaCore.Shared.Items[itemName] = item
-    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Items', itemName, item)
+    broadcastShared('Items', itemName, item)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
@@ -153,7 +193,7 @@ local function AddItems(items)
     for key, value in pairs(items) do
         VantaCore.Shared.Items[key] = value
     end
-    TriggerClientEvent('Vanta:Client:OnSharedUpdateMultiple', -1, 'Items', items)
+    broadcastSharedMultiple('Items', items)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success', nil
 end
@@ -173,7 +213,7 @@ local function RemoveItem(itemName)
 
     VantaCore.Shared.Items[itemName] = nil
 
-    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Items', itemName, nil)
+    broadcastShared('Items', itemName, nil)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
@@ -193,7 +233,7 @@ local function AddGang(gangName, gang)
 
     VantaCore.Shared.Gangs[gangName] = gang
 
-    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Gangs', gangName, gang)
+    broadcastShared('Gangs', gangName, gang)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
@@ -210,7 +250,7 @@ local function AddGangs(gangs)
     for key, value in pairs(gangs) do
         VantaCore.Shared.Gangs[key] = value
     end
-    TriggerClientEvent('Vanta:Client:OnSharedUpdateMultiple', -1, 'Gangs', gangs)
+    broadcastSharedMultiple('Gangs', gangs)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success', nil
 end
@@ -230,7 +270,7 @@ local function RemoveGang(gangName)
 
     VantaCore.Shared.Gangs[gangName] = nil
 
-    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Gangs', gangName, nil)
+    broadcastShared('Gangs', gangName, nil)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end
@@ -250,7 +290,7 @@ local function UpdateGang(gangName, gang)
 
     VantaCore.Shared.Gangs[gangName] = gang
 
-    TriggerClientEvent('Vanta:Client:OnSharedUpdate', -1, 'Gangs', gangName, gang)
+    broadcastShared('Gangs', gangName, gang)
     TriggerEvent('Vanta:Server:UpdateObject')
     return true, 'success'
 end

@@ -90,8 +90,7 @@ local function onPlayerConnecting(name, _, deferrals)
     Wait(0)
     deferrals.update(string.format(Lang:t('info.join_server'), name))
     deferrals.done()
-
-    TriggerClientEvent('Vanta:Client:SharedUpdate', src, VantaCore.Shared)
+    -- Shared data changed at runtime is sent when the character loads (see server/exports.lua).
 end
 
 AddEventHandler('playerConnecting', onPlayerConnecting)

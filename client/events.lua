@@ -276,7 +276,3 @@ RegisterNetEvent('Vanta:Client:OnSharedUpdateMultiple', function(tableName, valu
     end
     TriggerEvent('Vanta:Client:UpdateObject')
 end)
-
-RegisterNetEvent('Vanta:Client:SharedUpdate', function(table)
-    VantaCore.Shared = table
-end)
