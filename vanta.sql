@@ -12,10 +12,21 @@ CREATE TABLE IF NOT EXISTS `players` (
   `metadata` text NOT NULL,
   `inventory` longtext DEFAULT NULL,
   `last_updated` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  -- Indexed copies of the unique ids inside the JSON columns (see sql/migrations/001_unique_id_indexes.sql)
+  `vanta_phone` varchar(100) GENERATED ALWAYS AS (LEFT(JSON_UNQUOTE(JSON_EXTRACT(IF(JSON_VALID(`charinfo`), `charinfo`, NULL), '$.phone')), 100)) VIRTUAL,
+  `vanta_account` varchar(100) GENERATED ALWAYS AS (LEFT(JSON_UNQUOTE(JSON_EXTRACT(IF(JSON_VALID(`charinfo`), `charinfo`, NULL), '$.account')), 100)) VIRTUAL,
+  `vanta_fingerprint` varchar(100) GENERATED ALWAYS AS (LEFT(JSON_UNQUOTE(JSON_EXTRACT(IF(JSON_VALID(`metadata`), `metadata`, NULL), '$.fingerprint')), 100)) VIRTUAL,
+  `vanta_walletid` varchar(100) GENERATED ALWAYS AS (LEFT(JSON_UNQUOTE(JSON_EXTRACT(IF(JSON_VALID(`metadata`), `metadata`, NULL), '$.walletid')), 100)) VIRTUAL,
+  `vanta_serial` varchar(100) GENERATED ALWAYS AS (LEFT(JSON_UNQUOTE(JSON_EXTRACT(IF(JSON_VALID(`metadata`), `metadata`, NULL), '$.phonedata.SerialNumber')), 100)) VIRTUAL,
   PRIMARY KEY (`citizenid`),
   KEY `id` (`id`),
   KEY `last_updated` (`last_updated`),
-  KEY `license` (`license`)
+  KEY `license` (`license`),
+  KEY `vanta_phone` (`vanta_phone`),
+  KEY `vanta_account` (`vanta_account`),
+  KEY `vanta_fingerprint` (`vanta_fingerprint`),
+  KEY `vanta_walletid` (`vanta_walletid`),
+  KEY `vanta_serial` (`vanta_serial`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1;
 
 CREATE TABLE IF NOT EXISTS `bans` (

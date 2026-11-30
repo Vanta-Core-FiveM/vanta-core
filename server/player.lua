@@ -303,6 +303,13 @@ local function decodePlayerFields(PlayerData)
     PlayerData.position = json.decode(PlayerData.position)
     PlayerData.metadata = json.decode(PlayerData.metadata)
     PlayerData.charinfo = json.decode(PlayerData.charinfo)
+    -- SELECT * also returns the indexed lookup columns from the unique-id migration; they only
+    -- duplicate values above, so keep them out of PlayerData (and off the network).
+    for key in pairs(PlayerData) do
+        if type(key) == 'string' and key:sub(1, 6) == 'vanta_' then
+            PlayerData[key] = nil
+        end
+    end
 end
 
 local function applyDefaults(playerData, defaults)
@@ -594,16 +601,51 @@ end
 
 -- ─────────────────────────── unique ID generators ───────────────────────────
 
-local function createUniqueId(generator, query, retries)
-    retries = (retries or 0) + 1
-    if retries > 100 then
-        VantaCore.ShowError(resourceName, 'createUniqueId: exceeded 100 retries')
-        return nil
+-- Each id below must be unique across every character. Checking that by pulling the value out of the
+-- JSON columns makes MySQL read the whole players table, for every check. sql/migrations/
+-- 001_unique_id_indexes.sql adds indexed generated columns for these values; once they exist they are
+-- used instead, and each check becomes a single index lookup.
+local uniqueIdColumns = {
+    phone       = { column = 'vanta_phone',       json = [[JSON_UNQUOTE(JSON_EXTRACT(charinfo, '$.phone'))]] },
+    account     = { column = 'vanta_account',     json = [[JSON_UNQUOTE(JSON_EXTRACT(charinfo, '$.account'))]] },
+    fingerprint = { column = 'vanta_fingerprint', json = [[JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.fingerprint'))]] },
+    walletid    = { column = 'vanta_walletid',    json = [[JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.walletid'))]] },
+    serial      = { column = 'vanta_serial',      json = [[JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.phonedata.SerialNumber'))]] },
+}
+local indexedColumns = {} -- column name -> true, filled in once the database is ready
+
+local function detectIndexedColumns()
+    local rows = MySQL.query.await([[SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'players' AND COLUMN_NAME LIKE 'vanta\_%']]) or {}
+    for i = 1, #rows do
+        indexedColumns[rows[i].COLUMN_NAME] = true
     end
-    local value  = generator()
-    local result = MySQL.prepare.await(query, { value })
-    if result == 0 then return value end
-    return createUniqueId(generator, query, retries)
+    for _, id in pairs(uniqueIdColumns) do
+        if not indexedColumns[id.column] then
+            print('^3[vanta-core] Tip: run sql/migrations/001_unique_id_indexes.sql once to make character creation faster on large databases.^0')
+            return
+        end
+    end
+end
+
+if MySQL.ready then MySQL.ready(detectIndexedColumns) else CreateThread(detectIndexedColumns) end
+
+local function existsQuery(idType)
+    local id = uniqueIdColumns[idType]
+    local where = indexedColumns[id.column] and id.column or id.json
+    return ('SELECT EXISTS(SELECT 1 FROM players WHERE %s = ?) AS uniqueCheck'):format(where)
+end
+
+local function createUniqueId(generator, query)
+    for _ = 1, 100 do
+        local value = generator()
+        -- compare as text: a number here would make MySQL convert every row's value and skip the index
+        if MySQL.prepare.await(query, { tostring(value) }) == 0 then
+            return value
+        end
+    end
+    VantaCore.ShowError(resourceName, 'createUniqueId: no unique value after 100 tries')
+    return nil
 end
 
 function VantaCore.Player.CreateCitizenId()
@@ -616,35 +658,35 @@ end
 function VantaCore.Functions.CreateAccountNumber()
     return createUniqueId(
         function() return 'US0' .. math.random(1, 9) .. 'Vanta' .. math.random(1111, 9999) .. math.random(1111, 9999) .. math.random(11, 99) end,
-        'SELECT EXISTS(SELECT 1 FROM players WHERE JSON_UNQUOTE(JSON_EXTRACT(charinfo, "$.account")) = ?) AS uniqueCheck'
+        existsQuery('account')
     )
 end
 
 function VantaCore.Functions.CreatePhoneNumber()
     return createUniqueId(
         function() return math.random(100, 999) .. math.random(1000000, 9999999) end,
-        'SELECT EXISTS(SELECT 1 FROM players WHERE JSON_UNQUOTE(JSON_EXTRACT(charinfo, "$.phone")) = ?) AS uniqueCheck'
+        existsQuery('phone')
     )
 end
 
 function VantaCore.Player.CreateFingerId()
     return createUniqueId(
         function() return tostring(VantaCore.Shared.RandomStr(2) .. VantaCore.Shared.RandomInt(3) .. VantaCore.Shared.RandomStr(1) .. VantaCore.Shared.RandomInt(2) .. VantaCore.Shared.RandomStr(3) .. VantaCore.Shared.RandomInt(4)) end,
-        'SELECT EXISTS(SELECT 1 FROM players WHERE JSON_UNQUOTE(JSON_EXTRACT(metadata, "$.fingerprint")) = ?) AS uniqueCheck'
+        existsQuery('fingerprint')
     )
 end
 
 function VantaCore.Player.CreateWalletId()
     return createUniqueId(
         function() return 'VT-' .. math.random(11111111, 99999999) end,
-        'SELECT EXISTS(SELECT 1 FROM players WHERE JSON_UNQUOTE(JSON_EXTRACT(metadata, "$.walletid")) = ?) AS uniqueCheck'
+        existsQuery('walletid')
     )
 end
 
 function VantaCore.Player.CreateSerialNumber()
     return createUniqueId(
         function() return math.random(11111111, 99999999) end,
-        'SELECT EXISTS(SELECT 1 FROM players WHERE JSON_UNQUOTE(JSON_EXTRACT(metadata, "$.phonedata.SerialNumber")) = ?) AS uniqueCheck'
+        existsQuery('serial')
     )
 end
 
