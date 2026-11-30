@@ -216,7 +216,9 @@ end)
 
 VantaCompat.RegisterNetEvent('Vanta:Server:OnPlayerLoaded', function()
     local src = source
-    if not VantaCore.Players[src] then return end
+    local player = VantaCore.Players[src]
+    if not player then return end
+    player.spawned = true -- from now on saves use the live position (see getSavePosition in server/player.lua)
     TriggerClientEvent('Vanta:Client:OnPlayerLoaded', src)
 end)
 

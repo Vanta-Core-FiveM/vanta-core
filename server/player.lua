@@ -492,11 +492,23 @@ end
 
 -- ─────────────────────────── save / persistence ─────────────────────────────
 
+-- Where to save the player. Uses the live position and heading once they have spawned. Before that
+-- (still on character/spawn select) or once their ped is gone (disconnecting), the live position is
+-- the hidden select room or 0,0,0, so the last saved position is kept instead.
+local function getSavePosition(player, source)
+    local ped = GetPlayerPed(source)
+    if player.spawned and ped ~= 0 and DoesEntityExist(ped) then
+        local coords = GetEntityCoords(ped)
+        return vector4(coords.x, coords.y, coords.z, GetEntityHeading(ped))
+    end
+    return player.PlayerData.position
+end
+
 function VantaCore.Player.Save(source)
-    local ped        = GetPlayerPed(source)
-    local pcoords    = GetEntityCoords(ped)
-    local PlayerData = VantaCore.Players[source] and VantaCore.Players[source].PlayerData
+    local player     = VantaCore.Players[source]
+    local PlayerData = player and player.PlayerData
     if PlayerData then
+        local pcoords = getSavePosition(player, source)
         MySQL.insert('INSERT INTO players (citizenid, cid, license, name, money, charinfo, job, gang, position, metadata) VALUES (:citizenid, :cid, :license, :name, :money, :charinfo, :job, :gang, :position, :metadata) ON DUPLICATE KEY UPDATE cid = :cid, name = :name, money = :money, charinfo = :charinfo, job = :job, gang = :gang, position = :position, metadata = :metadata', {
             citizenid = PlayerData.citizenid,
             cid       = tonumber(PlayerData.cid),
