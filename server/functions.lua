@@ -405,44 +405,50 @@ function VantaCore.Functions.CreateVehicle(source, model, vehtype, coords, warp)
     return veh
 end
 
-function PaycheckInterval()
-    if not next(VantaCore.Players) then
-        SetTimeout(VantaCore.Config.Money.PayCheckTimeOut * (60 * 1000), PaycheckInterval) -- Prevent paychecks from stopping forever once 0 players
-        return
+local function payPlayer(Player)
+    local job = Player.PlayerData.job
+    if not job then return end
+    -- A job removed from shared/jobs.lua used to crash the whole paycheck loop here.
+    local jobData = VantaCore.Shared.Jobs[job.name]
+    if not jobData then return end
+    if not (jobData.offDutyPay or job.onduty) then return end
+
+    local gradeData = job.grade and jobData.grades[tostring(job.grade.level)]
+    local payment = tonumber(gradeData and gradeData.payment or job.payment) or 0
+    if payment <= 0 then return end
+
+    local src = Player.PlayerData.source
+    if VantaCore.Config.Money.PayCheckSociety then
+        local banking = exports[VantaCore.Config.Integrations.Banking]
+        local balance = banking:GetAccountBalance(job.name)
+        if balance ~= 0 and balance < payment then
+            TriggerClientEvent('Vanta:Notify', src, Lang:t('error.company_too_poor'), 'error')
+            return
+        end
+        if balance ~= 0 then
+            banking:RemoveMoney(job.name, payment, 'Employee Paycheck')
+        end
+        -- a balance of 0 means the job has no society account: pay from nowhere, as before
     end
-    CreateThread(function()
-        for _, Player in pairs(VantaCore.Players) do
+
+    Player.Functions.AddMoney('bank', payment, 'paycheck')
+    TriggerClientEvent('Vanta:Notify', src, Lang:t('info.received_paycheck', { value = payment }))
+end
+
+CreateThread(function()
+    while true do
+        Wait(VantaCore.Config.Money.PayCheckTimeOut * 60 * 1000)
+        local sources = VantaCore.Functions.GetPlayers() -- snapshot: players can join or leave during the waits below
+        for i = 1, #sources do
+            local Player = VantaCore.Players[sources[i]]
             if Player then
-                local jobData = VantaCore.Shared.Jobs[Player.PlayerData.job.name]
-                local gradeData = jobData and jobData['grades'][tostring(Player.PlayerData.job.grade.level)]
-                local payment = gradeData and gradeData.payment
-                if not payment then payment = Player.PlayerData.job.payment end
-                if Player.PlayerData.job and payment > 0 and (VantaCore.Shared.Jobs[Player.PlayerData.job.name].offDutyPay or Player.PlayerData.job.onduty) then
-                    if VantaCore.Config.Money.PayCheckSociety then
-                        local account = exports[VantaCore.Config.Integrations.Banking]:GetAccountBalance(Player.PlayerData.job.name)
-                        if account ~= 0 then
-                            if account < payment then
-                                TriggerClientEvent('Vanta:Notify', Player.PlayerData.source, Lang:t('error.company_too_poor'), 'error')
-                            else
-                                Player.Functions.AddMoney('bank', payment, 'paycheck')
-                                exports[VantaCore.Config.Integrations.Banking]:RemoveMoney(Player.PlayerData.job.name, payment, 'Employee Paycheck')
-                                TriggerClientEvent('Vanta:Notify', Player.PlayerData.source, Lang:t('info.received_paycheck', { value = payment }))
-                            end
-                        else
-                            Player.Functions.AddMoney('bank', payment, 'paycheck')
-                            TriggerClientEvent('Vanta:Notify', Player.PlayerData.source, Lang:t('info.received_paycheck', { value = payment }))
-                        end
-                    else
-                        Player.Functions.AddMoney('bank', payment, 'paycheck')
-                        TriggerClientEvent('Vanta:Notify', Player.PlayerData.source, Lang:t('info.received_paycheck', { value = payment }))
-                    end
-                end
+                local ok, err = pcall(payPlayer, Player) -- one bad player record must not stop everyone else's pay
+                if not ok then VantaCore.ShowError(GetCurrentResourceName(), ('Paycheck failed for player %s: %s'):format(sources[i], err)) end
                 Wait(50)
             end
         end
-    end)
-    SetTimeout(VantaCore.Config.Money.PayCheckTimeOut * (60 * 1000), PaycheckInterval)
-end
+    end
+end)
 
 -- Callback Functions --
 
@@ -546,7 +552,10 @@ end
 ---@param setKickReason boolean
 ---@param deferrals boolean
 function VantaCore.Functions.Kick(source, reason, setKickReason, deferrals)
-    reason = '\n' .. reason .. '\n🔸 Check our Discord for further information: ' .. VantaCore.Config.Server.Discord
+    reason = '\n' .. tostring(reason or '')
+    if VantaCore.Config.Server.Discord ~= '' then
+        reason = reason .. '\n🔸 Check our Discord for further information: ' .. VantaCore.Config.Server.Discord
+    end
     if setKickReason then
         setKickReason(reason)
     end
@@ -555,22 +564,13 @@ function VantaCore.Functions.Kick(source, reason, setKickReason, deferrals)
             deferrals.update(reason)
             Wait(2500)
         end
-        if source then
+        -- The old version looped forever when called without a source, and spawned a new thread every
+        -- 100 ms until the player was gone. Retry the drop a bounded number of times instead.
+        if not source then return end
+        for _ = 1, 10 do
+            if not DoesPlayerExist(tostring(source)) then return end
             DropPlayer(source, reason)
-        end
-        for _ = 0, 4 do
-            while true do
-                if source then
-                    if GetPlayerPing(source) < 0 then
-                        break
-                    end
-                    CreateThread(function()
-                        DropPlayer(source, reason)
-                    end)
-                end
-                Wait(100)
-            end
-            Wait(5000)
+            Wait(500)
         end
     end)
 end

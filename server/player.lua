@@ -699,5 +699,3 @@ end)
 exports('AddPlayerField', function(ids, fieldName, data)
     VantaCore.Functions.AddPlayerField(ids, fieldName, data)
 end)
-
-PaycheckInterval()
