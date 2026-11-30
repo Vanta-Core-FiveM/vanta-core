@@ -29,6 +29,16 @@ end
 ---@param identifier string
 ---@return number
 function VantaCore.Functions.GetSource(identifier)
+    -- Licenses are already on each loaded player, so match those without calling natives.
+    for src, player in pairs(VantaCore.Players) do
+        if player.PlayerData.license == identifier then
+            return src
+        end
+    end
+    -- A loaded player's license always equals PlayerData.license (checked at login), so a miss here is final.
+    if type(identifier) == 'string' and identifier:sub(1, 8) == 'license:' then
+        return 0
+    end
     for src, _ in pairs(VantaCore.Players) do
         local idens = GetPlayerIdentifiers(src)
         for _, id in pairs(idens) do
@@ -654,7 +664,7 @@ function VantaCore.Functions.IsOptin(source)
     local license = VantaCore.Functions.GetIdentifier(source, 'license')
     if not license or not VantaCore.Functions.HasPermission(source, 'admin') then return false end
     local Player = VantaCore.Functions.GetPlayer(source)
-    return Player.PlayerData.optin
+    return Player ~= nil and Player.PlayerData.optin -- admins still on character select have no Player yet
 end
 
 ---Toggle opt-in to admin messages
@@ -663,6 +673,7 @@ function VantaCore.Functions.ToggleOptin(source)
     local license = VantaCore.Functions.GetIdentifier(source, 'license')
     if not license or not VantaCore.Functions.HasPermission(source, 'admin') then return end
     local Player = VantaCore.Functions.GetPlayer(source)
+    if not Player then return end
     Player.PlayerData.optin = not Player.PlayerData.optin
     Player.Functions.SetPlayerData('optin', Player.PlayerData.optin)
 end

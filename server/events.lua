@@ -277,19 +277,18 @@ end)
 
 VantaCompat.RegisterNetEvent('Vanta:CallCommand', function(command, args)
     local src = source
-    if not VantaCore.Commands.List[command] then return end
+    local cmd = type(command) == 'string' and VantaCore.Commands.List[command]
+    if not cmd then return end
+    if type(args) ~= 'table' then args = {} end -- clients sending no args used to error on args[#...]
     local Player = VantaCore.Functions.GetPlayer(src)
     if not Player then return end
-    local hasPerm = VantaCore.Functions.HasPermission(src, 'command.' .. VantaCore.Commands.List[command].name)
-    if hasPerm then
-        if VantaCore.Commands.List[command].argsrequired and #VantaCore.Commands.List[command].arguments ~= 0 and not args[#VantaCore.Commands.List[command].arguments] then
-            TriggerClientEvent('Vanta:Notify', src, Lang:t('error.missing_args2'), 'error')
-        else
-            VantaCore.Commands.List[command].callback(src, args)
-        end
-    else
-        TriggerClientEvent('Vanta:Notify', src, Lang:t('error.no_access'), 'error')
+    if not VantaCore.Functions.HasPermission(src, 'command.' .. cmd.name) then
+        return TriggerClientEvent('Vanta:Notify', src, Lang:t('error.no_access'), 'error')
     end
+    if cmd.argsrequired and #cmd.arguments ~= 0 and not args[#cmd.arguments] then
+        return TriggerClientEvent('Vanta:Notify', src, Lang:t('error.missing_args2'), 'error')
+    end
+    cmd.callback(src, args)
 end)
 
 -- Use this for player vehicle spawning

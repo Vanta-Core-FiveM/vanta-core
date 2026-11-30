@@ -253,6 +253,9 @@ end
 
 RegisterNetEvent('Vanta:Command:ShowMe3D', function(senderId, msg)
     local sender = GetPlayerFromServerId(senderId)
+    -- -1 means the sender isn't in this client's scope; GetPlayerPed(-1) is our own ped, so the text
+    -- used to appear above the wrong player.
+    if sender == -1 then return end
     CreateThread(function()
         local displayTime = 5000 + GetGameTimer()
         while displayTime > GetGameTimer() do

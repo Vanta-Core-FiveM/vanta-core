@@ -6,6 +6,7 @@ VantaCore.Config.DefaultSpawn = vector4(-1035.71, -2731.87, 12.86, 0.0)
 VantaCore.Config.UpdateInterval = 5                             -- how often to update player data in minutes
 VantaCore.Config.StatusInterval = 5000                          -- how often to check hunger/thirst status in milliseconds
 VantaCore.Config.Locale = GetConvar('vanta_locale', GetConvar('qb_locale', 'en')) -- set with `setr vanta_locale "de"` in server.cfg (old qb_locale still works)
+VantaCore.Config.Debug = GetConvar('vanta_debug', 'false') == 'true'                 -- `set vanta_debug "true"` prints a line for every player save
 
 -- Compatibility with QBCore resources. While enabled, Vanta Core also answers to exports['qb-core'],
 -- the QBCore:* event names and the qbcore.* ace groups, so existing qb-* scripts keep working.

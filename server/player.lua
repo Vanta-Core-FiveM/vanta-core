@@ -510,7 +510,7 @@ function VantaCore.Player.Save(source)
             metadata  = json.encode(PlayerData.metadata)
         })
         if GetResourceState(VantaCore.Config.Integrations.Inventory) ~= 'missing' then exports[VantaCore.Config.Integrations.Inventory]:SaveInventory(source) end
-        VantaCore.ShowSuccess(resourceName, PlayerData.name .. ' PLAYER SAVED!')
+        if VantaCore.Config.Debug then VantaCore.ShowSuccess(resourceName, PlayerData.name .. ' PLAYER SAVED!') end
     else
         VantaCore.ShowError(resourceName, 'ERROR VANTACORE.PLAYER.SAVE - PLAYERDATA IS EMPTY!')
     end
@@ -531,7 +531,7 @@ function VantaCore.Player.SaveOffline(PlayerData)
             metadata  = json.encode(PlayerData.metadata)
         })
         if GetResourceState(VantaCore.Config.Integrations.Inventory) ~= 'missing' then exports[VantaCore.Config.Integrations.Inventory]:SaveInventory(PlayerData, true) end
-        VantaCore.ShowSuccess(resourceName, PlayerData.name .. ' OFFLINE PLAYER SAVED!')
+        if VantaCore.Config.Debug then VantaCore.ShowSuccess(resourceName, PlayerData.name .. ' OFFLINE PLAYER SAVED!') end
     else
         VantaCore.ShowError(resourceName, 'ERROR VANTACORE.PLAYER.SAVEOFFLINE - PLAYERDATA IS EMPTY!')
     end

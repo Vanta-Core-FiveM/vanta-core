@@ -11,14 +11,22 @@ for i = 48, 57 do NumberCharset[#NumberCharset + 1] = string.char(i) end
 for i = 65, 90 do StringCharset[#StringCharset + 1] = string.char(i) end
 for i = 97, 122 do StringCharset[#StringCharset + 1] = string.char(i) end
 
-function VantaCore.Shared.RandomStr(length)
+-- Built in one pass instead of recursing once per character and concatenating at every level.
+local function randomFrom(charset, length)
     if length <= 0 then return '' end
-    return VantaCore.Shared.RandomStr(length - 1) .. StringCharset[math.random(1, #StringCharset)]
+    local chars, count = {}, #charset
+    for i = 1, length do
+        chars[i] = charset[math.random(1, count)]
+    end
+    return table.concat(chars)
+end
+
+function VantaCore.Shared.RandomStr(length)
+    return randomFrom(StringCharset, length)
 end
 
 function VantaCore.Shared.RandomInt(length)
-    if length <= 0 then return '' end
-    return VantaCore.Shared.RandomInt(length - 1) .. NumberCharset[math.random(1, #NumberCharset)]
+    return randomFrom(NumberCharset, length)
 end
 
 function VantaCore.Shared.SplitStr(str, delimiter)

@@ -21,7 +21,8 @@ local function translateKey(phrase, subs)
     -- Initial Scan over result looking for substituions
     for k, v in pairs(subs) do
         local templateToFind = '%%{' .. k .. '}'
-        result = result:gsub(templateToFind, tostring(v)) -- string to allow all types
+        -- escape % in the value: gsub treats it as a capture reference, so a value like "50%" used to error
+        result = result:gsub(templateToFind, (tostring(v):gsub('%%', '%%%%')))
     end
 
     return result
