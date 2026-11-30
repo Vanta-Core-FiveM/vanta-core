@@ -551,31 +551,35 @@ end
 
 -- ─────────────────────────── character deletion ─────────────────────────────
 
+-- Tables that hold a character's data, keyed by citizenid. Most belong to optional resources.
 local playertables = {
-    { table = 'players' },
-    { table = 'apartments' },
-    { table = 'bank_accounts' },
-    { table = 'crypto_transactions' },
-    { table = 'phone_invoices' },
-    { table = 'phone_messages' },
-    { table = 'playerskins' },
-    { table = 'player_contacts' },
-    { table = 'player_houses' },
-    { table = 'player_mails' },
-    { table = 'player_outfits' },
-    { table = 'player_vehicles' },
+    'players', 'apartments', 'bank_accounts', 'crypto_transactions', 'phone_invoices', 'phone_messages',
+    'playerskins', 'player_contacts', 'player_houses', 'player_mails', 'player_outfits', 'player_vehicles',
 }
+
+-- One DELETE per table that exists in this database. Deleting from a missing table used to fail the
+-- whole transaction, so on a server without (say) the phone or housing resources nothing was deleted.
+local function deleteCharacterQueries(citizenid)
+    local placeholders = ('?,'):rep(#playertables):sub(1, -2)
+    local rows = MySQL.query.await(('SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (%s)'):format(placeholders), playertables) or {}
+    local exists = {}
+    for i = 1, #rows do exists[rows[i].TABLE_NAME] = true end
+
+    local queries = {}
+    for i = 1, #playertables do
+        local name = playertables[i]
+        if exists[name] then
+            queries[#queries + 1] = { query = ('DELETE FROM `%s` WHERE citizenid = ?'):format(name), values = { citizenid } }
+        end
+    end
+    return queries
+end
 
 function VantaCore.Player.DeleteCharacter(source, citizenid)
     local license = VantaCore.Functions.GetIdentifier(source, 'license')
     local result  = MySQL.scalar.await('SELECT license FROM players where citizenid = ?', { citizenid })
     if license == result then
-        local query   = 'DELETE FROM %s WHERE citizenid = ?'
-        local queries = {}
-        for i = 1, #playertables do
-            queries[i] = { query = query:format(playertables[i].table), values = { citizenid } }
-        end
-        MySQL.transaction(queries, function(result2)
+        MySQL.transaction(deleteCharacterQueries(citizenid), function(result2)
             if result2 then
                 TriggerEvent(VantaCore.Config.Integrations.LogEvent, 'joinleave', 'Character Deleted', 'red',
                     '**' .. GetPlayerName(source) .. '** ' .. license .. ' deleted **' .. citizenid .. '**..')
@@ -590,8 +594,6 @@ end
 function VantaCore.Player.ForceDeleteCharacter(citizenid)
     local result = MySQL.scalar.await('SELECT license FROM players where citizenid = ?', { citizenid })
     if not result then return end
-    local query    = 'DELETE FROM %s WHERE citizenid = ?'
-    local queries  = {}
     local existing = VantaCore.Functions.GetPlayerByCitizenId(citizenid)
     if existing then
         local src = existing.PlayerData.source
@@ -600,10 +602,7 @@ function VantaCore.Player.ForceDeleteCharacter(citizenid)
         VantaCore.PlayersByCitizenId[citizenid] = nil
         DropPlayer(src, 'An admin deleted the character which you are currently using')
     end
-    for i = 1, #playertables do
-        queries[i] = { query = query:format(playertables[i].table), values = { citizenid } }
-    end
-    MySQL.transaction(queries, function(result2)
+    MySQL.transaction(deleteCharacterQueries(citizenid), function(result2)
         if result2 then
             TriggerEvent(VantaCore.Config.Integrations.LogEvent, 'joinleave', 'Character Force Deleted', 'red',
                 'Character **' .. citizenid .. '** got deleted')
