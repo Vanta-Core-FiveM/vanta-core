@@ -41,6 +41,7 @@ server_scripts {
     'server/functions.lua',
     'server/player.lua',
     'server/events.lua',
+    'server/vehicles.lua',
     'server/commands.lua',
     'server/exports.lua',
     'server/debug.lua',

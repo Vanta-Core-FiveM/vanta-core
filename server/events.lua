@@ -287,23 +287,7 @@ VantaCompat.RegisterNetEvent('Vanta:CallCommand', function(command, args)
     cmd.callback(src, args)
 end)
 
--- Use this for player vehicle spawning
--- Vehicle server-side spawning callback (netId)
--- use the netid on the client with the NetworkGetEntityFromNetworkId native
--- convert it to a vehicle via the NetToVeh native
-VantaCore.Functions.CreateCallback('Vanta:Server:SpawnVehicle', function(source, cb, model, coords, warp)
-    local veh = VantaCore.Functions.SpawnVehicle(source, model, coords, warp)
-    cb(DoesEntityExist(veh) and NetworkGetNetworkIdFromEntity(veh) or nil)
-end)
-
--- Use this for long distance vehicle spawning
--- vehicle server-side spawning callback (netId)
--- use the netid on the client with the NetworkGetEntityFromNetworkId native
--- convert it to a vehicle via the NetToVeh native
-VantaCore.Functions.CreateCallback('Vanta:Server:CreateVehicle', function(source, cb, model, coords, warp)
-    local veh = VantaCore.Functions.CreateAutomobile(source, model, coords, warp)
-    cb(DoesEntityExist(veh) and NetworkGetNetworkIdFromEntity(veh) or nil)
-end)
+-- The client vehicle-spawn callbacks live in server/vehicles.lua (admin only).
 
 --VantaCore.Functions.CreateCallback('Vanta:HasItem', function(source, cb, items, amount)
 -- https://github.com/qbcore-framework/qb-inventory/blob/e4ef156d93dd1727234d388c3f25110c350b3bcf/server/main.lua#L2066

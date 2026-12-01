@@ -137,6 +137,10 @@ VantaCore.Config.Server.PVP = true                              -- Enable or dis
 VantaCore.Config.Server.Discord = ''                            -- Discord invite link
 VantaCore.Config.Server.CheckDuplicateLicense = true            -- Check for duplicate rockstar license on join
 VantaCore.Config.Server.Permissions = { 'god', 'admin', 'mod' } -- Add as many groups as you want here after creating them in your server.cfg
+-- The client vehicle-spawn callbacks (Vanta:Server:SpawnVehicle / CreateVehicle) are admin tooling; normal players are refused.
+-- `set vanta_client_vehicle_spawn "false"` in server.cfg turns them off for everyone. /car does not use them.
+VantaCore.Config.Server.ClientVehicleSpawn = GetConvar('vanta_client_vehicle_spawn', 'true') ~= 'false'
+VantaCore.Config.Server.ClientVehicleSpawnPermission = 'admin'  -- permission needed to use them
 
 VantaCore.Config.Commands = {}                                  -- Command Configuration
 VantaCore.Config.Commands.OOCColor = { 255, 151, 133 }          -- RGB color code for the OOC command

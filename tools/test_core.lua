@@ -131,5 +131,62 @@ check('split drops comments', split[2] == 'SELECT 1' and split[3] == 'SELECT 2',
 check('vanta.sql splits into 3', #VantaDatabase.SplitStatements(readFile('vanta.sql')) == 3)
 check('migration 001 is one statement', #VantaDatabase.SplitStatements(readFile('sql/migrations/001_unique_id_indexes.sql')) == 1)
 
+-- ── client vehicle-spawn callbacks (server/vehicles.lua) ──
+local admins, spawned, logs = { [1] = true }, {}, {}
+VantaCore.Functions = VantaCore.Functions or {}
+VantaCore.ServerCallbacks = {}
+VantaCore.Config.Server = { ClientVehicleSpawn = true, ClientVehicleSpawnPermission = 'admin' }
+VantaCore.Config.Integrations = { LogEvent = 'test:log' }
+function VantaCore.Functions.CreateCallback(name, cb) VantaCore.ServerCallbacks[name] = cb end
+function VantaCore.Functions.HasPermission(src, perm) return perm == 'admin' and admins[src] == true end
+function VantaCore.Functions.GetPlayer(src) return { PlayerData = { citizenid = 'CID' .. src } } end
+function VantaCore.Functions.SpawnVehicle(src, model) spawned[#spawned + 1] = 'spawn:' .. src .. ':' .. tostring(model); return 100 end
+function VantaCore.Functions.CreateAutomobile(src, model) spawned[#spawned + 1] = 'auto:' .. src .. ':' .. tostring(model); return 101 end
+function DoesEntityExist(e) return e ~= nil end
+function NetworkGetNetworkIdFromEntity(e) return e + 1000 end
+function GetPlayerName(src) return 'player' .. src end
+AddEventHandler('test:log', function(category) logs[#logs + 1] = category end)
+
+local function callVehicle(name, src, ...)
+    local result, answered = nil, false
+    VantaCore.ServerCallbacks[name](src, function(v) answered = true; result = v end, ...)
+    return answered, result
+end
+
+VantaCompat.Enabled = true
+loadCore('server/vehicles.lua')
+local coords = { x = 1.0, y = 2.0, z = 3.0 }
+local answered, netId = callVehicle('Vanta:Server:SpawnVehicle', 2, 'rhino', coords)
+check('player refused SpawnVehicle', answered and netId == nil and #spawned == 0, #spawned)
+answered, netId = callVehicle('Vanta:Server:CreateVehicle', 2, 'lazer', coords)
+check('player refused CreateVehicle', answered and netId == nil and #spawned == 0, #spawned)
+answered, netId = callVehicle('QBCore:Server:SpawnVehicle', 2, 'rhino', coords)
+check('player refused legacy SpawnVehicle', answered and netId == nil and #spawned == 0, #spawned)
+check('refusal logged once per interval', #logs == 1 and logs[1] == 'anticheat', #logs)
+
+answered, netId = callVehicle('Vanta:Server:SpawnVehicle', 1, 'adder', coords, true)
+check('admin can SpawnVehicle', netId == 1100 and spawned[1] == 'spawn:1:adder', tostring(netId))
+answered, netId = callVehicle('Vanta:Server:CreateVehicle', 1, 'adder')
+check('admin can CreateVehicle without coords', netId == 1101 and spawned[2] == 'auto:1:adder', tostring(netId))
+answered, netId = callVehicle('QBCore:Server:CreateVehicle', 1, 'adder', coords)
+check('admin can use legacy name', netId == 1101 and #spawned == 3, tostring(netId))
+
+local before = #spawned
+answered, netId = callVehicle('Vanta:Server:SpawnVehicle', 1, { 'x' }, coords)
+check('admin bad model refused', answered and netId == nil and #spawned == before)
+answered, netId = callVehicle('Vanta:Server:SpawnVehicle', 1, 'adder', { x = 'a' })
+check('admin bad coords refused', answered and netId == nil and #spawned == before)
+
+VantaCore.Config.Server.ClientVehicleSpawn = false
+answered, netId = callVehicle('Vanta:Server:SpawnVehicle', 1, 'adder', coords)
+check('switch off refuses admins too', answered and netId == nil and #spawned == before)
+VantaCore.Config.Server.ClientVehicleSpawn = true
+
+VantaCore.ServerCallbacks = {}
+VantaCompat.Enabled = false
+loadCore('server/vehicles.lua')
+check('compat off: no legacy vehicle callbacks', VantaCore.ServerCallbacks['QBCore:Server:SpawnVehicle'] == nil
+    and VantaCore.ServerCallbacks['Vanta:Server:SpawnVehicle'] ~= nil)
+
 print(('%d passed, %d failed'):format(passes, failures))
 os.exit(failures == 0 and 0 or 1)
