@@ -1,0 +1,54 @@
+/* vanta-core page: notifications and the interaction prompt. Components come from vanta.css. */
+
+html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: transparent; }
+
+/* Laid out for 1080p; ui.js sets `zoom` from the screen height */
+.core-ui { position: fixed; inset: 0; pointer-events: none; }
+
+/* ── Notifications ── */
+.core-toasts {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 340px;
+}
+.core-toasts[data-position="top-left"] { top: 24px; left: 24px; }
+.core-toasts[data-position="top-right"] { top: 120px; right: 24px; }   /* below the HUD's cash/bank */
+.core-toasts[data-position="top"] { top: 90px; left: 50%; transform: translateX(-50%); }   /* below the compass */
+.core-toasts[data-position="bottom-left"] { bottom: 260px; left: 24px; flex-direction: column-reverse; } /* above the minimap */
+.core-toasts[data-position="bottom-right"] { bottom: 160px; right: 24px; flex-direction: column-reverse; } /* above the vehicle panel */
+.core-toasts[data-position="bottom"] { bottom: 120px; left: 50%; transform: translateX(-50%); flex-direction: column-reverse; }
+.core-toasts[data-position="left"] { top: 50%; left: 24px; transform: translateY(-50%); }
+.core-toasts[data-position="right"] { top: 50%; right: 24px; transform: translateY(-50%); }
+.core-toasts[data-position="center"] { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+.core-toasts[data-position*="left"] .v-toast { animation-name: core-toast-in-left; }
+@keyframes core-toast-in-left { from { opacity: 0; transform: translateX(-24px) scale(0.98); } }
+
+.v-toast__title { overflow-wrap: anywhere; }
+.v-toast--single { align-items: center; }
+.v-toast__count {
+    position: absolute; top: 10px; right: 10px;
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px;
+    display: grid; place-items: center;
+    font: 700 11px/1 var(--v-font); color: var(--v-text);
+    background: color-mix(in oklab, var(--tone) 30%, transparent);
+}
+
+/* ── Interaction prompt ── */
+.core-prompt {
+    position: absolute;
+    display: none;
+    transition: opacity 0.25s var(--v-ease), transform 0.25s var(--v-ease);
+}
+.core-prompt.is-on { display: block; }
+.core-prompt[data-position="left"] { left: 28px; top: 50%; transform: translateY(-50%); }
+.core-prompt[data-position="right"] { right: 28px; top: 50%; transform: translateY(-50%); }
+.core-prompt[data-position="top"] { top: 96px; left: 50%; transform: translateX(-50%); }
+.core-prompt[data-position="bottom"] { bottom: 120px; left: 50%; transform: translateX(-50%); }
+.core-prompt.is-leaving { opacity: 0; }
+
+.v-prompt .v-kbd { transition: background 0.15s var(--v-ease), color 0.15s var(--v-ease), transform 0.15s var(--v-ease); }
+.v-prompt.is-pressed .v-kbd { background: var(--v-accent); color: #fff; border-color: transparent; transform: translateY(1px); box-shadow: 0 0 0 4px var(--v-accent-soft); }
+.v-prompt__text { white-space: nowrap; }

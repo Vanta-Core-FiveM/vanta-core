@@ -51,8 +51,7 @@ ui_page 'html/index.html'
 
 files {
     'html/index.html',
-    'html/css/style.css',
-    'html/css/drawtext.css',
+    'html/css/*.css',
     'html/js/*.js'
 }
 

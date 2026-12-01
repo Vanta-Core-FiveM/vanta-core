@@ -141,40 +141,26 @@ VantaCore.Config.Server.Permissions = { 'god', 'admin', 'mod' } -- Add as many g
 VantaCore.Config.Commands = {}                                  -- Command Configuration
 VantaCore.Config.Commands.OOCColor = { 255, 151, 133 }          -- RGB color code for the OOC command
 
+-- Look shared by every Vanta screen (notifications, HUD, inventory, menus...)
+VantaCore.Config.UI = {}
+VantaCore.Config.UI.Accent = '#8b5cf6' -- the one highlight colour: selected items, primary buttons, focus
+
 VantaCore.Config.Notify = {}
 
 VantaCore.Config.Notify.NotificationStyling = {
-    group = false,      -- Allow notifications to stack with a badge instead of repeating
+    group = false,      -- the same message again shows a counter instead of another copy
     position = 'right', -- top-left | top-right | bottom-left | bottom-right | top | bottom | left | right | center
-    progress = true     -- Display Progress Bar
+    progress = true     -- countdown line along the bottom of each notification
 }
 
--- These are how you define different notification variants
--- The "color" key is background of the notification
--- The "icon" key is the css-icon code, this project uses `Material Icons` & `Font Awesome`
+-- Notification types. `classes` picks the colour (success, primary, warning, error, police, ambulance) and
+-- `icon` the symbol: check, info, alert, x, shield, cross, and any other icon name in html/js/icons.js.
+-- (Old Material Icons / Font Awesome names such as check_circle or fas fa-ambulance still work.)
 VantaCore.Config.Notify.VariantDefinitions = {
-    success = {
-        classes = 'success',
-        icon = 'check_circle'
-    },
-    primary = {
-        classes = 'primary',
-        icon = 'notifications'
-    },
-    warning = {
-        classes = 'warning',
-        icon = 'warning'
-    },
-    error = {
-        classes = 'error',
-        icon = 'error'
-    },
-    police = {
-        classes = 'police',
-        icon = 'local_police'
-    },
-    ambulance = {
-        classes = 'ambulance',
-        icon = 'fas fa-ambulance'
-    }
+    success   = { classes = 'success', icon = 'check' },
+    primary   = { classes = 'primary', icon = 'info' },
+    warning   = { classes = 'warning', icon = 'alert' },
+    error     = { classes = 'error', icon = 'x' },
+    police    = { classes = 'police', icon = 'shield' },
+    ambulance = { classes = 'ambulance', icon = 'cross' },
 }

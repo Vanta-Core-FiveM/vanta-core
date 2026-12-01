@@ -198,7 +198,11 @@ RegisterNetEvent('Vanta:Notify', function(text, type, length, icon)
 end)
 
 RegisterNUICallback('getNotifyConfig', function(_, cb)
-    cb(VantaCore.Config.Notify)
+    cb({
+        NotificationStyling = VantaCore.Config.Notify.NotificationStyling,
+        VariantDefinitions = VantaCore.Config.Notify.VariantDefinitions,
+        Accent = VantaCore.Config.UI and VantaCore.Config.UI.Accent,
+    })
 end)
 
 -- Callback Events --

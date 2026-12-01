@@ -1,124 +1,52 @@
-let direction = null;
+// Interaction prompt ("press E"). exports['vanta-core']:DrawText(text, position) and friends send
+// DRAW_TEXT / CHANGE_TEXT { data = { text, position } }, HIDE_TEXT and KEY_PRESSED.
+// Text like "[E] - Open trunk" or "[E] Open trunk" gets the key drawn as a key cap.
 
-const drawText = async (textData) => {
-    const text = document.getElementById("text");
-    let { position } = textData;
-    switch (textData.position) {
-        case "left":
-            addClass(text, position);
-            direction = "left";
-            break;
-        case "top":
-            addClass(text, position);
-            direction = "top";
-            break;
-        case "right":
-            addClass(text, position);
-            direction = "right";
-            break;
-        default:
-            addClass(text, "left");
-            direction = "left";
-            break;
+const prompt = document.getElementById('prompt');
+const promptBox = document.getElementById('promptBox');
+const POSITIONS = new Set(['left', 'right', 'top', 'bottom']);
+let hideTimer = null;
+
+function renderPrompt(text) {
+    const match = String(text ?? '').match(/^\s*\[([^\]]{1,12})\]\s*[-:]?\s*(.*)$/s);
+    if (match) {
+        promptBox.innerHTML = `<span class="v-kbd">${safeHtml(match[1])}</span><span class="v-prompt__text">${safeHtml(match[2])}</span>`;
+    } else {
+        promptBox.innerHTML = `<span class="v-prompt__text">${safeHtml(text)}</span>`;
     }
+}
 
-    text.innerHTML = textData.text;
-    document.getElementById("drawtext-container").style.display = "block";
-    await sleep(100);
-    addClass(text, "show");
-};
+function showPrompt(data) {
+    clearTimeout(hideTimer);
+    prompt.dataset.position = POSITIONS.has(data?.position) ? data.position : 'left';
+    renderPrompt(data?.text);
+    promptBox.classList.remove('is-pressed');
+    prompt.classList.remove('is-leaving');
+    prompt.classList.add('is-on');
+    // restart the rise-in animation
+    promptBox.style.animation = 'none';
+    void promptBox.offsetWidth;
+    promptBox.style.animation = '';
+}
 
-const changeText = async (textData) => {
-    const text = document.getElementById("text");
-    let { position } = textData;
+function hidePrompt() {
+    prompt.classList.add('is-leaving');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => prompt.classList.remove('is-on', 'is-leaving'), 260);
+}
 
-    removeClass(text, "show");
-    addClass(text, "pressed");
-    addClass(text, "hide");
-
-    await sleep(500);
-    removeClass(text, "left");
-    removeClass(text, "right");
-    removeClass(text, "top");
-    removeClass(text, "bottom");
-    removeClass(text, "hide");
-    removeClass(text, "pressed");
-
-    switch (textData.position) {
-        case "left":
-            addClass(text, position);
-            direction = "left";
-            break;
-        case "top":
-            addClass(text, position);
-            direction = "top";
-            break;
-        case "right":
-            addClass(text, position);
-            direction = "right";
-            break;
-        default:
-            addClass(text, "left");
-            direction = "left";
-            break;
-    }
-    text.innerHTML = textData.text;
-
-    await sleep(100);
-    text.classList.add("show");
-};
-
-const hideText = async () => {
-    const text = document.getElementById("text");
-    removeClass(text, "show");
-    addClass(text, "hide");
-
-    setTimeout(() => {
-        removeClass(text, "left");
-        removeClass(text, "right");
-        removeClass(text, "top");
-        removeClass(text, "bottom");
-        removeClass(text, "hide");
-        removeClass(text, "pressed");
-        document.getElementById("drawtext-container").style.display = "none";
-    }, 1000);
-};
-
-const keyPressed = () => {
-    const text = document.getElementById("text");
-    addClass(text, "pressed");
-};
-
-window.addEventListener("message", (event) => {
-    const data = event.data;
-    const action = data.action;
-    const textData = data.data;
-    switch (action) {
-        case "DRAW_TEXT":
-            return drawText(textData);
-        case "CHANGE_TEXT":
-            return changeText(textData);
-        case "HIDE_TEXT":
-            return hideText();
-        case "KEY_PRESSED":
-            return keyPressed();
-        default:
-            return;
+window.addEventListener('message', (e) => {
+    switch (e.data?.action) {
+        case 'DRAW_TEXT':
+        case 'CHANGE_TEXT':
+            return showPrompt(e.data.data);
+        case 'HIDE_TEXT':
+            return hidePrompt();
+        case 'KEY_PRESSED':
+            return promptBox.classList.add('is-pressed');
     }
 });
 
-const sleep = (ms) => {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-};
-
-const removeClass = (element, name) => {
-    if (element.classList.contains(name)) {
-        element.classList.remove(name);
-    }
-};
-
-const addClass = (element, name) => {
-    if (!element.classList.contains(name)) {
-        element.classList.add(name);
-    }
-};
+if (!IN_GAME) {
+    window.addEventListener('load', () => showPrompt({ text: '[E] - Open trunk', position: 'left' }));
+}
