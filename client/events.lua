@@ -205,6 +205,11 @@ RegisterNUICallback('getNotifyConfig', function(_, cb)
     })
 end)
 
+-- The accent colour for every Vanta page: exports['vanta-core']:GetUIAccent()
+exports('GetUIAccent', function()
+    return VantaCore.Config.UI and VantaCore.Config.UI.Accent
+end)
+
 -- Callback Events --
 
 -- Client Callback
