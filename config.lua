@@ -21,7 +21,7 @@ VantaCore.Config.Compat.QBCore = true
 
 -- Resources and events Vanta Core talks to. Point these at your own resources when you replace them.
 VantaCore.Config.Integrations = {
-    Inventory            = 'qb-inventory',                    -- LoadInventory / SaveInventory / HasItem / UseItem exports
+    Inventory            = 'vanta-inventory',                 -- LoadInventory / SaveInventory / HasItem / UseItem exports ('qb-inventory' if you still run that)
     Banking              = 'qb-banking',                      -- society accounts for paychecks (Money.PayCheckSociety)
     VehicleKeys          = 'qb-vehiclekeys',                  -- HasKeys export, used for vehicle enter/exit info
     LogEvent             = 'qb-log:server:CreateLog',         -- server event that receives log messages
