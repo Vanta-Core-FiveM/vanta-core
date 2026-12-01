@@ -281,6 +281,9 @@ VantaCore.Commands.Add('setgang', Lang:t('command.setgang.help'), { { name = Lan
     end
 end, 'admin')
 
+-- vanta-chat has its own /ooc and /me (with chat tabs, /do, mutes and logs); these are for servers without it
+if GetResourceState('vanta-chat') == 'missing' then
+
 -- Out of Character Chat
 VantaCore.Commands.Add('ooc', Lang:t('command.ooc.help'), {}, false, function(source, args)
     local message = table.concat(args, ' ')
@@ -333,3 +336,4 @@ VantaCore.Commands.Add('me', Lang:t('command.me.help'), { { name = Lang:t('comma
         end
     end
 end, 'user')
+end
