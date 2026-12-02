@@ -23,7 +23,7 @@ VantaCore.Config.Compat.QBCore = true
 VantaCore.Config.Integrations = {
     Inventory            = 'vanta-inventory',                 -- LoadInventory / SaveInventory / HasItem / UseItem exports ('qb-inventory' if you still run that)
     Banking              = 'qb-banking',                      -- society accounts for paychecks (Money.PayCheckSociety)
-    VehicleKeys          = 'qb-vehiclekeys',                  -- HasKeys export, used for vehicle enter/exit info
+    VehicleKeys          = 'vanta-vehiclekeys',               -- HasKeys export, used for vehicle enter/exit info
     LogEvent             = 'qb-log:server:CreateLog',         -- server event that receives log messages
     PhoneRemoveBankEvent = 'qb-phone:client:RemoveBankMoney', -- client event fired when bank money is removed
 }
