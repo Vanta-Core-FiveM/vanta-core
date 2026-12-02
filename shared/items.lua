@@ -230,6 +230,9 @@ VantaCore.Shared.Items = {
     twerks_candy                 = { name = 'twerks_candy', label = 'Twerks', weight = 100, type = 'item', image = 'twerks_candy.png', unique = false, useable = true, shouldClose = true, description = 'Some delicious candy :O' },
     snikkel_candy                = { name = 'snikkel_candy', label = 'Snikkel', weight = 100, type = 'item', image = 'snikkel_candy.png', unique = false, useable = true, shouldClose = true, description = 'Some delicious candy :O' },
     sandwich                     = { name = 'sandwich', label = 'Sandwich', weight = 200, type = 'item', image = 'sandwich.png', unique = false, useable = true, shouldClose = true, description = 'Nice bread for your stomach' },
+    hotdog_perfect               = { name = 'hotdog_perfect', label = 'Hot Dog (A)', weight = 200, type = 'item', image = 'hotdog.png', unique = false, useable = true, shouldClose = true, description = 'A perfect hot dog' },
+    hotdog_rare                  = { name = 'hotdog_rare', label = 'Hot Dog (B)', weight = 200, type = 'item', image = 'hotdog.png', unique = false, useable = true, shouldClose = true, description = 'A good hot dog' },
+    hotdog_common                = { name = 'hotdog_common', label = 'Hot Dog (C)', weight = 200, type = 'item', image = 'hotdog.png', unique = false, useable = true, shouldClose = true, description = 'A hot dog' },
 
     -- Drink ITEMS
     water_bottle                 = { name = 'water_bottle', label = 'Bottle of Water', weight = 500, type = 'item', image = 'water_bottle.png', unique = false, useable = true, shouldClose = true, description = 'For all the thirsty out there' },
